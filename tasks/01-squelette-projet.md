@@ -1,6 +1,6 @@
 # T01 — Squelette du projet et coquille de l'application
 
-**Statut :** non démarrée
+**Statut :** terminée
 
 ## Contexte du projet
 
@@ -63,14 +63,28 @@ de l'application avec la navigation entre les trois écrans (placeholders).
 
 ## Critères d'acceptation
 
-- [ ] `npm install && npm run dev` fonctionne.
-- [ ] `npm run build` et `npm test` passent.
-- [ ] `npm run lint` ne renvoie aucune erreur.
-- [ ] La navigation entre les trois onglets fonctionne (placeholders affichés).
-- [ ] Le premier commit est présent dans `git log`.
+- [x] `npm install && npm run dev` fonctionne.
+- [x] `npm run build` et `npm test` passent.
+- [x] `npm run lint` ne renvoie aucune erreur.
+- [x] La navigation entre les trois onglets fonctionne (placeholders affichés).
+- [x] Le premier commit est présent dans `git log`.
 
 ## Notes pour les sessions suivantes
 
 - Le moteur (`src/engine/`) doit rester du **TypeScript pur** : aucun import
   React ni DOM, afin d'être testable sous Node et utilisable dans des web workers.
 - Commit à la fin de la tâche : `T01: squelette du projet`.
+
+## Détails techniques mis en place (T01)
+
+- Stack retenue : Vite 8 + React 19 + TypeScript 5.9 (ESLint 9 impose
+  `typescript < 6.1` via `@typescript-eslint`), Vitest 5, Prettier 3.
+- ESLint en configuration flat (`eslint.config.js`) : les configs des plugins
+  sont prises en forme flat (`tscfg.configs['flat/recommended']`,
+  `react.configs.flat.recommended`, `reactHooks.configs.flat.recommended`).
+- `vite.config.ts` importe `defineConfig` de `vitest/config` pour typer
+  l'option `test` (Vitest 5) ; l'environnement de test est `jsdom`.
+- Un test de fumée de la navigation existe en `src/App.test.tsx`
+  (`@testing-library/react` + `@testing-library/user-event`).
+- `tasks/` est exclu de Prettier (`.prettierignore`) et de l'analyse
+  ESLint via `ignores: ['dist']` dans la config.

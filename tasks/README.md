@@ -48,7 +48,7 @@ Développer une application web **« Sudoku Studio »** comportant trois écrans
 
 | N° | Tâche | Dépend de | Statut |
 |----|-------|-----------|--------|
-| T01 | Squelette du projet (Vite + React + TS) | — | non démarrée |
+| T01 | Squelette du projet (Vite + React + TS) | — | terminée |
 | T02 | Modèle Sudoku et validation | T01 | non démarrée |
 | T03 | Dancing Links — cœur (récursif + non récursif) | T02 | non démarrée |
 | T04 | Dancing Links parallèle non récursif | T03 | non démarrée |
