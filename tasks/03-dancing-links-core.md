@@ -1,6 +1,6 @@
 # T03 — Dancing Links : cœur (version récursive et non récursive)
 
-**Statut :** non démarrée
+**Statut :** terminée
 
 ## Contexte du projet
 
@@ -190,6 +190,52 @@ pour rester cohérent avec le modèle (T02).
 ## Notes pour les sessions suivantes
 
 - L'option `order: 'random'` est utilisée par le générateur de grilles (T06).
+  Une option `rng?: () => number` est disponible dans `DLXOptions` pour un ordre
+  random **deterministe** (utile pour tests / génération reproductible).
 - L'option `order: 'reverse'` est utilisée par le solveur parallèle (T04).
 - La capacité à poursuivre la recherche après la première solution (T05) et les
-  statistiques sont des prérequis indispensables pour T04 et T05.
+  statistiques sont des prérequis indispensables pour T04 et T05. `maxSolutions`
+  permet de retrouver 2 (ou plus) solutions ; la recherche est correctement
+  rétablie (`uncover`) après chaque solution trouvée.
+
+### Implémentation réalisée (références)
+
+- **`src/engine/dlx.ts`** — structure DLX + `buildSudoku`. Formulation exact-cover
+  avec **4N² colonnes** :
+  - `DLX.cellCol(r, c, N)` → colonne « cellule (r,c) » (indices `0..N²-1`)
+  - `DLX.rowValCol(r, v, N)` → colonne « ligne r contient v » (`N²..2N²-1`)
+  - `DLX.colValCol(c, v, N)` → colonne « colonne c contient v » (`2N²..3N²-1`)
+  - `DLX.regionValCol(k, v, N)` → colonne « région k contient v » (`3N²..4N²-1`)
+  - Une ligne = un candidat (cellule vide, valeur), 4 entrées.
+  - Les valeurs données sont pré-appliquées (les 4 colonnes de chaque donnée sont
+    couvertes à la construction, supprimant les candidats incompatibles).
+  - `cover`/`uncover` réversibles (Knuth). `cover` échoue rapidement sur double
+    cover via un drapeau `covered` sur l'en-tête (évite un boucle infinie).
+  - `selectColumn` : heuristique MRV (colonne de plus petit nombre de candidats).
+  - `rowsInOrder(col, order, rng)` : `'forward'` / `'reverse'` / `'random'`.
+- **`src/engine/solverRecursive.ts`** — `solveSudokuRecursive(grid, size, opts)`.
+  Recherche récursive (algorithme X) avec MRV.
+- **`src/engine/solverIterative.ts`** — `solveSudokuIterative(grid, size, opts)`.
+  Recherche non récursive avec pile explicite de frames. Chaque frame = une
+  colonne couverte dont on itère les lignes ; choisir un candidat fait descendre
+  (nouvelle colonne la plus contrainte → nouveau frame). cover/uncover restent
+  réversibles pendant toute l'exploration.
+
+### API et conventions (à respecter pour T04/T05/T06)
+
+- **Représentation des solutions** : `DLXResult.solutions` est `number[][] | null`
+  (1 à `maxSolutions` solutions), **chaque solution en tableau plat `number[]` de
+  longueur N²** (0 = vide, sinon 1..N). Cohérent avec le modèle T02 ; les écrans
+  convertiront.
+- **Grille invalide** (mauvaise longueur, valeur hors domaine, ou conflit) →
+  `status: 'no-solution'`, `solutions: null`, statistiques nulles.
+- **Statistiques** (`SolverStats`) : `timeMs`, `candidatesExplored` (candidats
+  choisis/couverts, y compris annulés par backtracking), `backtracks` (uncovers de
+  lignes). Les deux variantes donnent **les mêmes solutions** et **les mêmes
+  statistiques** pour un même ordre de candidats (vérifié à 9×9 :
+  `candidatesExplored` et `backtracks` identiques).
+- **Annulation coopérative** (`cancel?: () => boolean`) consultée à chaque point de
+  décision → `status: 'cancelled'`, `solutions: null`. Une annulation n'est jamais
+  une preuve d'absence de solution ni d'unicité.
+- **Performance** : 25×25 avec 209 cases vides se résout en ~10 ms (récursif) et
+  ~7 ms (non récursif), solutions identiques.
