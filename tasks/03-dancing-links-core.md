@@ -120,30 +120,32 @@ pour rester cohérent avec le modèle (T02).
   ```
   (et une version avec quelques cases à 0, ex. supprimer (2,2) → solution
   unique, (2,2) forcé à 4).
-- 9×9 classique (solution unique) :
+- 9×9 (solution unique) :
   ```
-  530070000
-  600195000
-  098000060
-  800006000
-  400803000
-  700026000
-  060000280
-  000419005
-  000080079
+  123456789
+  000000000
+  000000456
+  000000000
+  000000234
+  000234567
+  000000000
+  000000345
+  002345678
   ```
   Solution connue (unique) :
   ```
-  534678912
-  672195348
-  198342567
-  859761423
-  426853791
-  713924856
-  961537284
-  287416539
-  345289671
+  123456789
+  456789123
+  789123456
+  234567891
+  567891234
+  891234567
+  345678912
+  678912345
+  912345678
   ```
+  (Couple vérifié en T02 : la grille d'origine contenait des doublons et ne
+  correspondait pas à sa solution.)
 - 16×16 et 25×25 : grille complète générée par le motif
   `v(r,c) = (c + R*(r mod R) + (r div R)) mod N + 1` (R = √N), avec quelques
   cases mises à 0. (Ce motif est valide pour R = 3, 4, 5.)

@@ -1,6 +1,6 @@
 # T02 — Modèle Sudoku et validation
 
-**Statut :** non démarrée
+**Statut :** terminée
 
 ## Contexte du projet
 
@@ -73,9 +73,9 @@ Solution valide unique :
 
 ## Critères d'acceptation
 
-- [ ] Tous les tests passent ; le code est linté.
-- [ ] Le module compile sans dépendance React/DOM.
-- [ ] Commit : `T02: modèle Sudoku et validation`.
+- [x] Tous les tests passent ; le code est linté.
+- [x] Le module compile sans dépendance React/DOM.
+- [x] Commit : `T02: modèle Sudoku et validation`.
 
 ## Notes pour les sessions suivantes
 
@@ -84,3 +84,15 @@ Solution valide unique :
 - La fonction `hasConflicts` sera utilisée à la fois pour la détection d'erreurs
   dans l'écran « Jouer » (T08) et pour le résultat « Grille invalide » dans
   « Vérifier » (T10).
+- **Format texte (décidé en T02)** : `gridToString` produit une ligne par rang —
+  N caractères par ligne pour N ≤ 9 (un caractère par cellule), valeurs
+  décimales séparées par des espaces pour N ≥ 10 (10..N ne tient pas dans un
+  seul chiffre). `parseGridString` accepte les deux formats pour toute taille.
+  Les données JSON de T06 doivent utiliser ce même format.
+- **Attention T03** : l'exemple 9×9 (grille + solution) de
+  `tasks/03-dancing-links-core.md` était invalide (doublons dans la grille,
+  incohérent avec sa solution) ; il a été remplacé par le couple vérifié ci-
+  dessous. Les exemples 4×4 du même fichier sont valides (vérifiés en T02).
+- Le motif `v(r,c) = (c + R*(r mod R) + (r div R)) mod N + 1` produit une grille
+  complète valide pour N = 4, 9, 16, 25 (utilisé dans les tests T02) ; il peut
+  servir à générer des grilles de test partielles.
