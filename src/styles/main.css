@@ -299,3 +299,313 @@ body {
   font-size: 0.75rem;
   min-height: 1.6rem;
 }
+
+/* ---------- Écran « Résoudre » ---------- */
+
+.solve-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 1rem 2rem;
+  margin-bottom: 1rem;
+}
+
+.solve-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-left: auto;
+}
+
+.solve-action {
+  font: inherit;
+  font-weight: 600;
+  padding: 0.5rem 1.1rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+
+.solve-action:hover:not(:disabled) {
+  background: var(--surface);
+  border-color: var(--primary);
+}
+
+.solve-action:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.solve-action--primary {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-contrast);
+}
+
+.solve-action--primary:hover:not(:disabled) {
+  background: var(--primary-hover);
+  border-color: var(--primary-hover);
+}
+
+.solve-status {
+  min-height: 1.5rem;
+  margin: 1rem 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-size: 1rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.solve-status--success {
+  color: var(--success);
+}
+
+.solve-status--warning {
+  color: var(--warning);
+}
+
+.solve-status--error {
+  color: var(--error);
+}
+
+.solve-status--running {
+  color: var(--text-muted);
+}
+
+/* Spinner pendant la résolution. */
+.spinner {
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  border-top-color: var(--primary);
+  animation: solve-spin 800ms linear infinite;
+}
+
+@keyframes solve-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------- Saisie de grille ---------- */
+
+.grid-input {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.grid-input__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem 2rem;
+}
+
+.grid-input__control {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.grid-input__label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.grid-input__select {
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.4rem 0.75rem;
+  min-width: 9rem;
+  cursor: pointer;
+}
+
+.grid-input__tabs {
+  display: flex;
+  gap: 0.25rem;
+  background: var(--surface);
+  padding: 0.25rem;
+  border-radius: var(--radius);
+}
+
+.grid-input__tab {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 0.4rem 0.8rem;
+  border-radius: calc(var(--radius) - 2px);
+  cursor: pointer;
+}
+
+.grid-input__tab--active {
+  background: var(--primary);
+  color: var(--primary-contrast);
+}
+
+.grid-input__panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.grid-input__textarea {
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.5rem;
+  width: 100%;
+  resize: vertical;
+}
+
+.grid-input__hint {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.grid-input__presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.grid-input__preset {
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 0.4rem 0.8rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  transition: border-color 150ms ease;
+}
+
+.grid-input__preset:hover {
+  border-color: var(--primary);
+}
+
+.grid-input__file {
+  font: inherit;
+  color: var(--text);
+}
+
+.grid-input__error {
+  margin: 0;
+  color: var(--error);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+/* ---------- Algorithmes ---------- */
+
+.algorithm-select {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.algorithm-select__label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  padding: 0 0.25rem;
+}
+
+.algorithm-select__option {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.algorithm-select__option input {
+  margin: 0;
+  accent-color: var(--primary);
+}
+
+/* ---------- Affichage de la solution ---------- */
+
+.solution-display {
+  margin-bottom: 1.5rem;
+}
+
+.solution-display__scroll {
+  overflow-x: auto;
+}
+
+/* Grille large (16×16, 25×25) : largeur minimale pour des cases lisibles,
+   avec défilement horizontal si nécessaire. */
+.solution-display__scroll .sudoku-grid--wide {
+  max-width: 100%;
+  min-width: 760px;
+  margin: 0;
+}
+
+/* ---------- Tableau de comparaison ---------- */
+
+.performance-table {
+  margin-top: 1rem;
+}
+
+.performance-table__title {
+  margin: 0 0 0.5rem;
+  font-size: 1.1rem;
+}
+
+.performance-table__scroll {
+  overflow-x: auto;
+}
+
+.performance-table__table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.95rem;
+}
+
+.performance-table__table th,
+.performance-table__table td {
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+
+.performance-table__table th {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+.performance-table__table td {
+  background: var(--surface-2);
+}

@@ -1,3 +1,5 @@
+import { type SudokuSize } from './sizes';
+
 /**
  * Sérialisation / parsing de grilles de Sudoku.
  *
@@ -28,6 +30,36 @@ export function gridToString(grid: number[]): string {
     lines.push(size <= 9 ? row.join('') : row.join(' '));
   }
   return lines.join('\n');
+}
+
+/** Taille correspondant à un nombre de cellules. */
+const SIZE_BY_CELL_COUNT: Record<number, SudokuSize> = {
+  16: 4,
+  81: 9,
+  256: 16,
+  625: 25,
+};
+
+/**
+ * Détecte la taille du Sudoku à partir d'une chaîne de grille.
+ *
+ * La détection repose sur le nombre de cellules (16, 81, 256 ou 625), qu'on
+ * lit soit sur la chaîne compacte (un caractère par cellule), soit sur le
+ * nombre de tokens de la chaîne espacée (valeurs séparées par des espaces).
+ *
+ * @returns La taille détectée (4, 9, 16 ou 25), ou null si elle ne peut pas
+ *   être déterminée.
+ */
+export function detectSize(text: string): SudokuSize | null {
+  const stripped = text.replace(/\s/g, '');
+  const tokens = text.split(/\s+/).filter((token) => token.length > 0);
+  for (const length of [stripped.length, tokens.length]) {
+    const size = SIZE_BY_CELL_COUNT[length];
+    if (size) {
+      return size;
+    }
+  }
+  return null;
 }
 
 /**

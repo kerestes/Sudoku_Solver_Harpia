@@ -1,6 +1,6 @@
 # T09 — Écran « Résoudre »
 
-**Statut :** non démarrée
+**Statut :** terminée
 
 ## Contexte du projet
 
@@ -87,18 +87,35 @@ algorithmes.
 
 ## Critères d'acceptation
 
-- [ ] Les 3 méthodes de saisie fonctionnent.
-- [ ] Les 4 dimensions sont supportées.
-- [ ] Les 3 algorithmes sont sélectionnables et exécutables.
-- [ ] La solution et les statistiques (temps, possibilités, retours) sont
+- [x] Les 3 méthodes de saisie fonctionnent.
+- [x] Les 4 dimensions sont supportées.
+- [x] Les 3 algorithmes sont sélectionnables et exécutables.
+- [x] La solution et les statistiques (temps, possibilités, retours) sont
   affichées.
-- [ ] L'interrompre fonctionne et n'est pas interprété comme preuve d'absence.
-- [ ] La comparaison des 3 algorithmes fonctionne.
-- [ ] Les tests passent ; le code est linté.
-- [ ] Commit : `T09: écran « Résoudre »`.
+- [x] L'interrompre fonctionne et n'est pas interprété comme preuve d'absence.
+- [x] La comparaison des 3 algorithmes fonctionne.
+- [x] Les tests passent ; le code est linté.
+- [x] Commit : `T09: écran « Résoudre »`.
 
 ## Notes pour les sessions suivantes
 
 - Ce tableau de comparaison est un point clé de l'exigence « comparer les
   performances des trois algorithmes sur une même grille ».
 - L'écran « Vérifier » (T10) réutilise `GridInput` et la gestion du worker.
+- **Réutilisation pour T10** :
+  - `GridInput` (`src/components/GridInput.tsx`) : contrôle `size: SudokuSize | null`,
+    `onSizeChange`, `onApply(grid, size)` — les 3 méthodes de saisie sont
+    déjà disponibles.
+  - `SolverRunner` (`src/workers/runSolver.ts`) : `run(req)` (un worker par
+    exécution), `cancel()`, `terminate()`. Le worker supporte l'algorithme
+    `uniqueness` (`maxSolutions` ignoré, résultat `UniquenessStatus` :
+    `invalid` / `no-solution` / `unique` / `multiple` / `cancelled`), retourné
+    dans `SolverResponse { status, solutions, stats, differences }`.
+  - `PerformanceTable` (`src/components/PerformanceTable.tsx`) et
+    `SolutionDisplay` (`src/components/SolutionDisplay.tsx`) : réutilisables pour
+    afficher la grille en lecture seule et les statistiques.
+  - `detectSize(text)` a été ajouté à `src/engine/parse.ts` (retourne
+    `SudokuSize | null`) pour la détection automatique de la dimension.
+  - L'écran « Vérifier » doit distinguer les 4 résultats (invalide, aucune
+    solution, solution unique, solutions multiples) et **ne jamais** interpréter
+    un résultat `cancelled` comme preuve d'absence de solution ou d'unicité.
