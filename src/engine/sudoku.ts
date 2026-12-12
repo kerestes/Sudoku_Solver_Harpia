@@ -123,6 +123,40 @@ export function isValidGrid(grid: number[], size: number): boolean {
 }
 
 /**
+ * Retourne l'ensemble des indices des cellules dont la valeur est en conflit
+ * avec sa ligne, sa colonne ou sa région (doublon de valeur non nulle).
+ *
+ * Une cellule remplie de valeur v est en conflit si v apparaît une autre fois
+ * dans l'une de ses trois unités. Les cellules vides ne sont jamais en conflit.
+ */
+export function cellsInConflict(grid: number[], size: number): Set<number> {
+  const conflicts = new Set<number>();
+  if (grid.length !== size * size) {
+    return conflicts;
+  }
+  for (let r = 0; r < size; r++) {
+    for (let c = 0; c < size; c++) {
+      const index = r * size + c;
+      const value = grid[index];
+      if (value <= 0) {
+        continue;
+      }
+      // `candidatesAt` marque comme interdites toutes les valeurs de la ligne,
+      // de la colonne et de la région, y compris celle de la cellule elle-
+      // même. On vide temporairement la cellule pour tester si sa valeur
+      // apparaît dans une autre cellule de l'une de ses unités.
+      grid[index] = 0;
+      const isConflict = !candidatesAt(r, c, grid, size).includes(value);
+      grid[index] = value;
+      if (isConflict) {
+        conflicts.add(index);
+      }
+    }
+  }
+  return conflicts;
+}
+
+/**
  * Retourne les valeurs encore possibles dans la cellule (r, c) : aucune valeur
  * ne peut apparaître deux fois dans la ligne, la colonne ou la région.
  * Résultat trié par ordre croissant.

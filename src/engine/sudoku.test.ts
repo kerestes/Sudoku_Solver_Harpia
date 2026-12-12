@@ -3,6 +3,7 @@ import { isSudokuSize, regionSize, SIZES } from './sizes'
 import {
   cellsInCol,
   cellsInRegion,
+  cellsInConflict,
   cellsInRow,
   candidatesAt,
   hasConflicts,
@@ -165,6 +166,53 @@ describe('hasConflicts / isValidGrid', () => {
   it('longueur invalide', () => {
     expect(isValidGrid([1, 2, 3, 4], 4)).toBe(false)
     expect(hasConflicts([1, 2, 3, 4], 4)).toBe(true)
+  })
+})
+
+describe('cellsInConflict', () => {
+  it('grille valide : aucune cellule en conflit', () => {
+    expect(cellsInConflict(VALID_4x4, 4)).toEqual(new Set())
+    expect(cellsInConflict(fullGrid(9), 9)).toEqual(new Set())
+  })
+
+  it('doublon en ligne : les deux cellules concernées sont en conflit', () => {
+    const grid = new Array(16).fill(0)
+    grid[0] = 1
+    grid[1] = 1
+    expect([...cellsInConflict(grid, 4)].sort((a, b) => a - b)).toEqual([0, 1])
+  })
+
+  it('doublon en colonne', () => {
+    const grid = new Array(16).fill(0)
+    grid[0] = 1
+    grid[4] = 1
+    expect([...cellsInConflict(grid, 4)].sort((a, b) => a - b)).toEqual([0, 4])
+  })
+
+  it('doublon en région', () => {
+    const grid = new Array(16).fill(0)
+    grid[0] = 1
+    grid[5] = 1
+    expect([...cellsInConflict(grid, 4)].sort((a, b) => a - b)).toEqual([0, 5])
+  })
+
+  it('cellules vides et valeurs sans doublon : aucune cellule en conflit', () => {
+    const grid = new Array(81).fill(0)
+    grid[0] = 5
+    grid[80] = 9
+    expect(cellsInConflict(grid, 9)).toEqual(new Set())
+  })
+
+  it('trois doublons : toutes les cellules impliquées sont marquées', () => {
+    const grid = new Array(81).fill(0)
+    grid[0] = 3
+    grid[1] = 3
+    grid[2] = 3
+    expect([...cellsInConflict(grid, 9)].sort((a, b) => a - b)).toEqual([0, 1, 2])
+  })
+
+  it('longueur invalide : aucune cellule en conflit', () => {
+    expect(cellsInConflict([1, 2, 3, 4], 4)).toEqual(new Set())
   })
 })
 

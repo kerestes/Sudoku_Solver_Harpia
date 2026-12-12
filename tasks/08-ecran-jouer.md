@@ -1,6 +1,6 @@
 # T08 — Écran « Jouer »
 
-**Statut :** non démarrée
+**Statut :** terminée
 
 ## Contexte du projet
 
@@ -82,16 +82,33 @@ complétion.
 
 ## Critères d'acceptation
 
-- [ ] L'utilisateur peut choisir la dimension et la difficulté.
-- [ ] « Nouvelle partie » charge une grille prédéfinie.
-- [ ] Les cases libres sont remplissables ; les indices sont immuables.
-- [ ] Les erreurs sont détectées et surlignées en temps réel.
-- [ ] La complétion est détectée et annoncée.
-- [ ] Les tests passent ; le code est linté.
-- [ ] Commit : `T08: écran « Jouer »`.
+- [x] L'utilisateur peut choisir la dimension et la difficulté.
+- [x] « Nouvelle partie » charge une grille prédéfinie.
+- [x] Les cases libres sont remplissables ; les indices sont immuables.
+- [x] Les erreurs sont détectées et surlignées en temps réel.
+- [x] La complétion est détectée et annoncée.
+- [x] Les tests passent ; le code est linté.
+- [x] Commit : `T08: écran « Jouer »`.
 
 ## Notes pour les sessions suivantes
 
-- Le composant `SudokuGrid` est réutilisé par « Résoudre » (T09) et « Vérifier »
-  (T10) pour afficher les solutions (mode lecture seule).
+- **Composant `SudokuGrid`** (`src/components/SudokuGrid.tsx`) — réutilisé par
+  « Résoudre » (T09) et « Vérifier » (T10) en mode lecture seule via la prop
+  `readonly` (cases désactivées, pas de sélection ni de saisie). Props :
+  `grid`, `size`, `given?: boolean[]`, `selected?: number | null`,
+  `onSelect`, `onChange`, `conflicts?: Set<number>` (si omis, calculé via
+  `cellsInConflict`), `readonly?`. Les cases sont des boutons avec
+  `data-testid="sudoku-cell"`, `data-value` et `data-given`, et un
+  `tabIndex` roving (0 sur la case sélectionnée, -1 sinon).
+- **Schéma de saisie clavier** (documenté dans `SudokuGrid.tsx`) : flèches pour
+  se déplacer (avec repli à la frontière), touches 1-9 pour 1-9, touches A-G
+  (majuscules/minuscules) pour 10-16 en 16×16, Backspace/Suppr pour effacer.
+- **Moteur** : nouvelle fonction `cellsInConflict(grid, size): Set<number>`
+  dans `src/engine/sudoku.ts` (indices des cases en conflit) — utilisée par
+  `SudokuGrid` et `PlayScreen` ; tests dans `sudoku.test.ts`.
+- **Écran « Jouer »** : dimensions 9×9/16×16, difficultés facile/moyen/
+  difficile/expert (via `getPuzzlesByDifficulty`). En cas de changement de
+  dimension pendant une partie, la partie est annulée. Une partie résolue est
+  verrouillée (`readonly`). Les indices proviennent de la grille d'origine de la
+  partie (`puzzle.grid`).
 - L'écran « Jouer » n'utilise pas les web workers (pas de calcul lourd).

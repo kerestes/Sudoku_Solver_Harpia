@@ -16,11 +16,13 @@ describe('App', () => {
     expect(screen.getByRole('button', { name: 'Vérifier' })).toBeTruthy()
   })
 
-  it("affiche le placeholder de l'écran actif", () => {
+  it('affiche l’écran Jouer par défaut avec son message d’introduction', () => {
     render(<App />)
 
     expect(screen.getByRole('heading', { name: 'Jouer' })).toBeTruthy()
-    expect(screen.getByText('À implémenter.')).toBeTruthy()
+    expect(
+      screen.getByText('Choisissez une dimension et une difficulté, puis cliquez sur « Nouvelle partie ».'),
+    ).toBeTruthy()
   })
 
   it("change d'écran au clic sur un onglet", async () => {
