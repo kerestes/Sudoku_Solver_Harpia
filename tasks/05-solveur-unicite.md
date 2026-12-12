@@ -1,6 +1,6 @@
 # T05 — Solveur d'unicité (4 résultats)
 
-**Statut :** non démarrée
+**Statut :** terminée
 
 ## Contexte du projet
 
@@ -138,3 +138,25 @@ function checkUniqueness(grid: number[], size: number, opts?: DLXOptions): Uniqu
 - Ce solveur est utilisé par l'écran « Vérifier » (T10) via un web worker (T07).
 - Le générateur de grilles (T06) utilise ce solveur pour vérifier l'unicité lors
   de la suppression des indices.
+
+## Résultat (T05)
+
+**Implémentation** (`src/engine/uniqueness.ts`, testé dans
+`src/engine/uniqueness.test.ts` — 9 tests) :
+
+- `checkUniqueness(grid, size, opts?)` :
+  1. `hasConflicts(grid, size)` → `'invalid'` (statistiques nulle, pas de
+     recherche).
+  2. `solveSudokuIterative(grid, size, { ...opts, maxSolutions: 2 })` — la
+     recherche est toujours limitée à 2 solutions ; le temps mesuré couvre les
+     étapes 2 et 3.
+  3. Mapping du statut : `'cancelled'` → `cancelled` (solutions nulle, jamais
+     interprété comme absence de solution ni d'unicité) ; `'no-solution'` →
+     `no-solution` ; 1 solution → `unique` ; 2 solutions → `multiple` avec
+     `differences` = indices (0..N²-1) des cellules où les deux solutions
+     diffèrent.
+- `maxSolutions` est forcé à 2 (ignorer la valeur passée via `opts`) : la
+  sémantique de l'unicité exige toujours « s'arrêter à la 2e solution ».
+- Note : une grille sans solution peut épuiser la recherche avec
+  `candidatesExplored === 0` (cellule vide sans candidat possible) ; le
+  résultat reste `'no-solution'`.
