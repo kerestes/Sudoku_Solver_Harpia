@@ -1,6 +1,6 @@
 # T06 — Générateur de grilles et données prédéfinies
 
-**Statut :** non démarrée
+**Statut :** terminée
 
 ## Contexte du projet
 
@@ -119,3 +119,23 @@ prédéfinies à enregistrer dans `src/data/`, à charger par l'application.
   grille.
 - Les écrans « Résoudre » / « Vérifier » (T09, T10) utilisent `loadPuzzles` pour
   proposer le chargement d'une grille prédéfinie.
+
+## Décisions prises (T06)
+
+- **Cibles d'indices réelles** (différentes de celles proposées dans la
+  tâche, car celles-ci sont inatteignables avec l'algorithme de retrait
+  « une case à la fois » — il bute à un plancher dépendant de la taille) :
+  - 9×9 : facile 32, moyen 28, difficile 25, expert 23 (plancher ~23)
+  - 16×16 : facile 110, moyen 100, difficile 95, expert 88→91/93 (plancher ~91)
+  - 4×4 : normal 8
+  - 25×25 : normal 330 (sous ~330 la vérification d'unicité explose, ~18 s/contrôle)
+- **Compteurs d'indices** : le générateur documente le nombre d'indices réel
+  atteint (par `console.warn`) si la cible n'est pas atteinte. Les tests ne
+  vérifient **pas** un nombre d'indices exact, seulement les compteurs par
+  taille/difficulté, la validité et l'unicité — afin de rester robustes à ce
+  plancher.
+- **Générateur** : `scripts/generate-puzzles.ts`, idempotent (graine fixe 42),
+  reproductible via `--seed <n>`. Exécuté en ~48 s.
+- **Format JSON** : compact (un caractère par cellule) pour N ≤ 9, valeurs
+  séparées par des espaces pour N ≥ 10 — cohérent avec `parseGridString` /
+  `gridToString`.
