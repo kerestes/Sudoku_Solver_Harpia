@@ -51,7 +51,7 @@ Développer une application web **« Sudoku Studio »** comportant trois écrans
 | T01 | Squelette du projet (Vite + React + TS) | — | terminée |
 | T02 | Modèle Sudoku et validation | T01 | terminée |
 | T03 | Dancing Links — cœur (récursif + non récursif) | T02 | terminée |
-| T04 | Dancing Links parallèle non récursif | T03 | non démarrée |
+| T04 | Dancing Links parallèle non récursif | T03 | terminée |
 | T05 | Solveur d'unicité (4 résultats) | T03 | non démarrée |
 | T06 | Générateur de grilles et données prédéfinies | T03, T05 | non démarrée |
 | T07 | Couche web workers | T03, T04, T05 | non démarrée |

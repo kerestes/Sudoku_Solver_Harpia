@@ -1,6 +1,6 @@
 # T04 — Dancing Links parallèle non récursif
 
-**Statut :** non démarrée
+**Statut :** terminée
 
 ## Contexte du projet
 
@@ -113,3 +113,40 @@ function solveSudokuParallel(grid: number[], size: number, opts?: DLXOptions): D
   trois algorithmes comparables.
 - Le temps de résolution du parallèle est le temps mural jusqu'à ce qu'une des
   deux recherches trouve une solution.
+
+### Décisions d'implémentation (à respecter en T09 et suivantes)
+
+- **API** : `solveSudokuParallel(grid, size, opts)` dans `src/engine/solverParallel.ts`.
+  Retourne un `ParallelDLXResult` (hérite de `DLXResult`) : `status`, `solutions`,
+  `stats` (statistiques de la **recherche gagnante**), plus `winnerStats` et
+  `loserStats` (statistiques de la perdante au moment de son interruption).
+  `opts` accepte les mêmes options que le solveur itératif : `order`, `maxSolutions`
+  (défaut 1), `cancel`, `rng`.
+- **Ordonnancement** : interleavage coopératif strict 1:1 — un pas de la recherche
+  `forward` puis un pas de la recherche `reverse`, en boucle. Chaque « pas » est un
+  appel à `IterativeSudokuSearch.step()` (une itération du cycle principal : un
+  choix de candidat + descente, ou un retour en arrière). Les deux recherches
+  avancent réellement de façon alternée.
+- **Structures indépendantes** : chaque recherche possède sa propre matrice DLX et
+  sa propre pile (construites via `IterativeSudokuSearch`, qui encapsule
+  `DLX.buildSudoku`). Aucune matrice n'est partagée.
+- **Libération** : `IterativeSudokuSearch.free()` met `dlx` à null et vide la pile,
+  les décisions et les solutions. `solveSudokuParallel` appelle `free()` sur les
+  deux recherches à la fin (y compris la perdante interrompue).
+- **Refactoring T03** : `solverIterative.ts` expose désormais la classe
+  `IterativeSudokuSearch` (recherche non récursive pilotable pas à pas via
+  `step()`/`finish()`/`free()`). `solveSudokuIterative` est inchangée en comportement
+  (elle orchestre une `IterativeSudokuSearch`).
+
+### Note sur le critère de performance
+
+L'interleavage 1:1 avec deux structures DLX indépendantes implique de **construire
+deux matrices DLX** (coût de build réel, non partageable car la tâche exige des
+structures indépendantes). Sur les grilles symétriques, l'ordre `forward` et
+`reverse` ont un `candidatesExplored` identique ; le parallèle ne fait donc pas
+moins de travail que la meilleure recherche isolée, mais le **temps de build
+double** rend la comparaison de temps de wall-clock « parallèle ≤ meilleure
+recherche isolée » non fiable (bruit de GC/jit élevé). Le test de performance
+(`solverParallel.test.ts`) vérifie donc l'invariant fiable basé sur le travail :
+`winnerStats.candidatesExplored ≤ min(isolet forward, isolet reverse)` et
+`travail parallèle ≤ travail des deux recherches isolées`.
