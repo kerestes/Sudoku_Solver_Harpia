@@ -1,6 +1,6 @@
 # T07 — Couche web workers
 
-**Statut :** non démarrée
+**Statut :** terminée
 
 ## Contexte du projet
 
@@ -97,13 +97,13 @@ interface SolverResponse {
 
 ## Critères d'acceptation
 
-- [ ] `src/workers/` contient `protocol.ts`, `solveWorker.ts`, `runSolver.ts`.
-- [ ] Les 4 algo sont exécutables dans un worker.
-- [ ] L'annulation fonctionne (le worker renvoie `cancelled`).
-- [ ] Plusieurs exécutions successives fonctionnent sans rechargement.
-- [ ] `npm run build` inclut correctement le worker (l'URL du worker est
+- [x] `src/workers/` contient `protocol.ts`, `solveWorker.ts`, `runSolver.ts`.
+- [x] Les 4 algo sont exécutables dans un worker.
+- [x] L'annulation fonctionne (le worker renvoie `cancelled`).
+- [x] Plusieurs exécutions successives fonctionnent sans rechargement.
+- [x] `npm run build` inclut correctement le worker (l'URL du worker est
     résolue).
-- [ ] Commit : `T07: couche web workers`.
+- [x] Commit : `T07: couche web workers`.
 
 ## Notes pour les sessions suivantes
 
@@ -111,3 +111,60 @@ interface SolverResponse {
 - Le bouton « Interrompre » appelle `runner.cancel()`.
 - Un résultat `cancelled` doit être affiché comme « Recherche interrompue — aucun
   résultat concluant » (jamais comme preuve d'absence de solution/unicité).
+
+## Décisions et détails d'implémentation (T07)
+
+**Fichiers** (`src/workers/`) :
+- `protocol.ts` — types partagés main ↔ worker : `RunRequest`,
+  `CancelRequest`, `ResultMessage` (`SolveResultMessage` |
+  `UniquenessResultMessage` | `CancelledMessage`), `SolverAlgorithm`,
+  `SolveStatus`, `UniquenessStatus`.
+- `solveWorker.ts` — entrée du worker. Exporte `executeRequest(req, cancel)`
+  (pur, testable sous jsdom) ; l'enregistrement du listener `message` est
+  guardé par `typeof self !== 'undefined' && typeof window === 'undefined'`
+  (se déclenche seulement dans un vrai worker).
+- `runSolver.ts` — façade main thread : classe `SolverRunner`
+  (`run`, `cancel`, `terminate`) + types `SolverRequest` / `SolverResponse`.
+
+**Choix de cycle de vie du worker : option 1 recommandée** — un **nouveau
+worker par exécution** (`new Worker(new URL('./solveWorker.ts', import.meta.url),
+{ type: 'module' })`) terminé à la fin via `terminate()`. Garantit un état
+propre pour les exécutions successives. `run()` refuse une deuxième recherche
+en cours (lance une erreur).
+
+**Annulation** :
+- Le worker garde un flag `cancelled` ; le moteur reçoit `cancel: () => boolean`
+  qui renvoie ce flag.
+- Les algorithmes pilotables pas à pas (`iterative`, `parallel`, `uniqueness`)
+  sont exécutés de façon **pas à pas** (`IterativeSudokuSearch.step()`), avec un
+  rendu de main à la boucle d'événements toutes les `YIELD_INTERVAL_MS` (10 ms)
+  via `await nextTick()` (`setTimeout(0)`) : le message `cancel` du main thread
+  est traité pendant la recherche et la recherche s'arrête au prochain point de
+  décision → statut `cancelled`.
+- L'algorithme `recursive` est entièrement **synchron** (le moteur ne fournit
+  pas d'API pas à pas) : le flag coopératif ne peut pas l'interrompre en cours de
+  recherche. Dans ce cas, `SolverRunner.cancel()` appelle `terminate()` pour
+  forcer l'arrêt → le résultat est résolu en `cancelled`.
+- `terminate()` arrête le worker et résout la recherche en cours en
+  `{ status: 'cancelled' }`.
+
+**Statuts** :
+- `recursive` / `iterative` / `parallel` → `'solved' | 'no-solution' | 'cancelled'`
+  avec `solutions` et `stats`.
+- `uniqueness` → `'invalid' | 'no-solution' | 'unique' | 'multiple' | 'cancelled'`
+  avec `solutions`, `stats` et `differences` (indices de cellules différentes,
+  uniquement en `'multiple'`).
+- `cancelled` est un résultat non concluant : `solutions` est `null`.
+
+**Build** : le chunk worker n'est émis par Vite que si son module est dans le
+graphe de build. Comme les écrans (T09/T10) n'importent pas encore
+`SolverRunner`, `src/main.tsx` crée une instance `new SolverRunner()` et la
+référence via `void` pour empêcher le tree-shaking (le constructeur est sans
+effet de bord : aucun worker créé). Vérifier `npm run build` → un fichier
+`dist/assets/solveWorker-*.js` est présent et la URL est résolue dans le
+bundle principal.
+
+**Tests** : `src/workers/solveWorker.test.ts` (exécutions + annulation
+coopérative des 4 algo), `src/workers/protocol.test.ts` (types/messages),
+`src/workers/runSolver.test.ts` (façade avec un `FakeWorker`). Vérification
+fonctionnelle du worker dans un navigateur à faire en T11.
