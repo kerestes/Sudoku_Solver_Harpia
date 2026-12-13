@@ -1,0 +1,93 @@
+{
+  "sessions": [
+    {
+      "file": "00-one-shot.json",
+      "session_id": "ses_da3963ee4ffeD5aoXW87hQtR50",
+      "title": "Sudoku Studio Dancing Links",
+      "outcome": "failed",
+      "model": {
+        "id": "qwen38-local:64k",
+        "providerID": "Ollama",
+        "variant": "medium"
+      },
+      "agent": "build",
+      "location_directory": "/home/kerestes/Assus_IA_Challenge/Sudoku_Solver_Harpia",
+      "project_id": "6b4234cc4c4e0eed07a36b2c61c477000e897590",
+      "start_utc": "2026-12-09T20:06:04.343000+00:00",
+      "end_utc": "2026-12-10T08:54:55.594000+00:00",
+      "wall_clock_ms": 46131251,
+      "wall_clock": "12h48m51s",
+      "assistant_message_count": 192,
+      "user_message_count": 1,
+      "synthetic_or_idle_message_count": 15,
+      "total_message_count": 208,
+      "tool_call_count": 181,
+      "tool_calls_by_type": {
+        "edit": 51,
+        "grep": 6,
+        "read": 22,
+        "shell": 65,
+        "webfetch": 2,
+        "write": 35
+      },
+      "tool_failure_count": 4,
+      "tokens": {
+        "input": 313891,
+        "output": 413226,
+        "reasoning": 0,
+        "cache_read": 16155416,
+        "cache_write": 0
+      },
+      "tokens_excluding_cache_read": 727117,
+      "accounted_token_volume": 16882533,
+      "recorded_api_cost_usd": 0,
+      "message_level_token_sum": {
+        "input": 313887,
+        "output": 412839,
+        "reasoning": 0,
+        "cache_read": 16153839,
+        "cache_write": 0,
+        "cost": 0
+      },
+      "session_minus_message_sum_discrepancy": {
+        "input": 4,
+        "output": 387,
+        "reasoning": 0,
+        "cache_read": 1577,
+        "cache_write": 0
+      },
+      "observed_generation_ms": 35019154,
+      "observed_generation": "9h43m39s",
+      "generation_measurable_assistant_messages": 192,
+      "interruption_events": [
+        {
+          "type": "provider.transport",
+          "message": "Connection lost while reading the response: ECONNRESET: The socket connection was closed unexpectedly. For more information, pass `verbose: true` in the second argument to fetch()",
+          "timestamp": "2026-12-10T02:46:26.986000+00:00"
+        },
+        {
+          "type": "output-limit",
+          "message": "Response still truncated after two output token limit continuations",
+          "timestamp": "2026-12-10T08:54:55.602000+00:00"
+        }
+      ]
+    }
+  ],
+  "totals": {
+    "session_count": 1,
+    "tokens": {
+      "input": 313891,
+      "output": 413226,
+      "reasoning": 0,
+      "cache_read": 16155416,
+      "cache_write": 0,
+      "accounted_token_volume": 16882533,
+      "tokens_excluding_cache_read": 727117
+    },
+    "recorded_api_cost_usd": 0,
+    "tool_call_count": 181,
+    "tool_failure_count": 4,
+    "wall_clock_ms_sum_of_sessions": 46131251,
+    "wall_clock_sum_of_sessions": "12h48m51s"
+  }
+}

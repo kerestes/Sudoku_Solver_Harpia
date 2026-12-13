@@ -1,0 +1,762 @@
+{
+  "sessions": [
+    {
+      "file": "00-planning.json",
+      "session_id": "ses_d9e075171ffemOX670XGHDpy2t",
+      "title": "Sudoku Studio task planning",
+      "outcome": "succeeded",
+      "model": {
+        "id": "qwen38-local:64k",
+        "providerID": "Ollama",
+        "variant": "medium"
+      },
+      "agent": "build",
+      "location_directory": "/home/kerestes/Sudoku_Solver_Harpia",
+      "project_id": "609a4e531e71344678b3c19c2f8aaf3473d52caf",
+      "start_utc": "2026-12-10T22:00:17.304000+00:00",
+      "end_utc": "2026-12-10T22:57:25.471000+00:00",
+      "wall_clock_ms": 3428167,
+      "wall_clock": "0h57m08s",
+      "assistant_message_count": 30,
+      "user_message_count": 1,
+      "synthetic_or_idle_message_count": 1,
+      "total_message_count": 32,
+      "tool_call_count": 31,
+      "tool_calls_by_type": {
+        "edit": 7,
+        "grep": 3,
+        "read": 3,
+        "shell": 6,
+        "write": 12
+      },
+      "tool_failure_count": 3,
+      "tokens": {
+        "input": 54059,
+        "output": 68156,
+        "reasoning": 0,
+        "cache_read": 1737780,
+        "cache_write": 0
+      },
+      "tokens_excluding_cache_read": 122215,
+      "accounted_token_volume": 1859995,
+      "recorded_api_cost_usd": 0,
+      "message_level_token_sum": {
+        "input": 54055,
+        "output": 67763,
+        "reasoning": 0,
+        "cache_read": 1735887,
+        "cache_write": 0,
+        "cost": 0
+      },
+      "session_minus_message_sum_discrepancy": {
+        "input": 4,
+        "output": 393,
+        "reasoning": 0,
+        "cache_read": 1893,
+        "cache_write": 0
+      },
+      "observed_generation_ms": 3427472,
+      "observed_generation": "0h57m07s",
+      "generation_measurable_assistant_messages": 30,
+      "interruption_events": []
+    },
+    {
+      "file": "01-project-setup.json",
+      "session_id": "ses_d9dcb79afffeqzMnehx79xpj49",
+      "title": "Squelette projet tâche 01",
+      "outcome": "succeeded",
+      "model": {
+        "id": "qwen38-local:64k",
+        "providerID": "Ollama",
+        "variant": "medium"
+      },
+      "agent": "build",
+      "location_directory": "/home/kerestes/Sudoku_Solver_Harpia",
+      "project_id": "609a4e531e71344678b3c19c2f8aaf3473d52caf",
+      "start_utc": "2026-12-10T23:05:39.184000+00:00",
+      "end_utc": "2026-12-10T23:53:10.375000+00:00",
+      "wall_clock_ms": 2851191,
+      "wall_clock": "0h47m31s",
+      "assistant_message_count": 69,
+      "user_message_count": 1,
+      "synthetic_or_idle_message_count": 1,
+      "total_message_count": 71,
+      "tool_call_count": 97,
+      "tool_calls_by_type": {
+        "edit": 14,
+        "read": 4,
+        "shell": 57,
+        "write": 22
+      },
+      "tool_failure_count": 0,
+      "tokens": {
+        "input": 40289,
+        "output": 54262,
+        "reasoning": 0,
+        "cache_read": 3677690,
+        "cache_write": 0
+      },
+      "tokens_excluding_cache_read": 94551,
+      "accounted_token_volume": 3772241,
+      "recorded_api_cost_usd": 0,
+      "message_level_token_sum": {
+        "input": 39687,
+        "output": 53953,
+        "reasoning": 0,
+        "cache_read": 3677690,
+        "cache_write": 0,
+        "cost": 0
+      },
+      "session_minus_message_sum_discrepancy": {
+        "input": 602,
+        "output": 309,
+        "reasoning": 0,
+        "cache_read": 0,
+        "cache_write": 0
+      },
+      "observed_generation_ms": 2849816,
+      "observed_generation": "0h47m30s",
+      "generation_measurable_assistant_messages": 69,
+      "interruption_events": []
+    },
+    {
+      "file": "02-sudoku-model.json",
+      "session_id": "ses_d9c4a5b1affedZn5ZZ4QRc87es",
+      "title": "Implémentation du mode sudoku",
+      "outcome": "succeeded",
+      "model": {
+        "id": "qwen38-local:64k",
+        "providerID": "Ollama",
+        "variant": "medium"
+      },
+      "agent": "build",
+      "location_directory": "/home/kerestes/Sudoku_Solver_Harpia",
+      "project_id": "609a4e531e71344678b3c19c2f8aaf3473d52caf",
+      "start_utc": "2026-12-11T06:06:18.351000+00:00",
+      "end_utc": "2026-12-11T06:56:12.638000+00:00",
+      "wall_clock_ms": 2994287,
+      "wall_clock": "0h49m54s",
+      "assistant_message_count": 22,
+      "user_message_count": 1,
+      "synthetic_or_idle_message_count": 1,
+      "total_message_count": 24,
+      "tool_call_count": 37,
+      "tool_calls_by_type": {
+        "edit": 6,
+        "glob": 1,
+        "grep": 1,
+        "read": 11,
+        "shell": 12,
+        "write": 6
+      },
+      "tool_failure_count": 0,
+      "tokens": {
+        "input": 33554,
+        "output": 55008,
+        "reasoning": 0,
+        "cache_read": 1064292,
+        "cache_write": 0
+      },
+      "tokens_excluding_cache_read": 88562,
+      "accounted_token_volume": 1152854,
+      "recorded_api_cost_usd": 0,
+      "message_level_token_sum": {
+        "input": 32954,
+        "output": 54784,
+        "reasoning": 0,
+        "cache_read": 1064292,
+        "cache_write": 0,
+        "cost": 0
+      },
+      "session_minus_message_sum_discrepancy": {
+        "input": 600,
+        "output": 224,
+        "reasoning": 0,
+        "cache_read": 0,
+        "cache_write": 0
+      },
+      "observed_generation_ms": 2993741,
+      "observed_generation": "0h49m54s",
+      "generation_measurable_assistant_messages": 22,
+      "interruption_events": []
+    },
+    {
+      "file": "03-dancing-links.json",
+      "session_id": "ses_d99a33cacffeFq48h2s9nqxbRO",
+      "title": "Implémentation Dancing Links core",
+      "outcome": "succeeded",
+      "model": {
+        "id": "qwen38-local:64k",
+        "providerID": "Ollama",
+        "variant": "medium"
+      },
+      "agent": "build",
+      "location_directory": "/home/kerestes/Sudoku_Solver_Harpia",
+      "project_id": "609a4e531e71344678b3c19c2f8aaf3473d52caf",
+      "start_utc": "2026-12-11T18:28:05.087000+00:00",
+      "end_utc": "2026-12-11T22:40:05.996000+00:00",
+      "wall_clock_ms": 15120909,
+      "wall_clock": "4h12m01s",
+      "assistant_message_count": 88,
+      "user_message_count": 2,
+      "synthetic_or_idle_message_count": 5,
+      "total_message_count": 95,
+      "tool_call_count": 95,
+      "tool_calls_by_type": {
+        "edit": 13,
+        "read": 18,
+        "shell": 46,
+        "write": 18
+      },
+      "tool_failure_count": 0,
+      "tokens": {
+        "input": 143333,
+        "output": 162683,
+        "reasoning": 0,
+        "cache_read": 6349881,
+        "cache_write": 0
+      },
+      "tokens_excluding_cache_read": 306016,
+      "accounted_token_volume": 6655897,
+      "recorded_api_cost_usd": 0,
+      "message_level_token_sum": {
+        "input": 142732,
+        "output": 162352,
+        "reasoning": 0,
+        "cache_read": 6349881,
+        "cache_write": 0,
+        "cost": 0
+      },
+      "session_minus_message_sum_discrepancy": {
+        "input": 601,
+        "output": 331,
+        "reasoning": 0,
+        "cache_read": 0,
+        "cache_write": 0
+      },
+      "observed_generation_ms": 11080285,
+      "observed_generation": "3h04m40s",
+      "generation_measurable_assistant_messages": 88,
+      "interruption_events": [
+        {
+          "type": "aborted",
+          "message": "Step interrupted",
+          "timestamp": "2026-12-11T20:44:38.117000+00:00"
+        }
+      ]
+    },
+    {
+      "file": "04-concurrent-dancing-links.json",
+      "session_id": "ses_d98b73f7dffefjyAjaDoBJZCV0",
+      "title": "Dancing Links parallèles",
+      "outcome": "succeeded",
+      "model": {
+        "id": "qwen38-local:64k",
+        "providerID": "Ollama",
+        "variant": "medium"
+      },
+      "agent": "build",
+      "location_directory": "/home/kerestes/Sudoku_Solver_Harpia",
+      "project_id": "609a4e531e71344678b3c19c2f8aaf3473d52caf",
+      "start_utc": "2026-12-11T22:45:50.882000+00:00",
+      "end_utc": "2026-12-12T06:59:14.424000+00:00",
+      "wall_clock_ms": 29603542,
+      "wall_clock": "8h13m24s",
+      "assistant_message_count": 113,
+      "user_message_count": 2,
+      "synthetic_or_idle_message_count": 8,
+      "total_message_count": 123,
+      "tool_call_count": 120,
+      "tool_calls_by_type": {
+        "edit": 15,
+        "glob": 1,
+        "grep": 1,
+        "read": 25,
+        "shell": 58,
+        "write": 20
+      },
+      "tool_failure_count": 1,
+      "tokens": {
+        "input": 153622,
+        "output": 177788,
+        "reasoning": 0,
+        "cache_read": 8550451,
+        "cache_write": 0
+      },
+      "tokens_excluding_cache_read": 331410,
+      "accounted_token_volume": 8881861,
+      "recorded_api_cost_usd": 0,
+      "message_level_token_sum": {
+        "input": 153019,
+        "output": 177584,
+        "reasoning": 0,
+        "cache_read": 8550451,
+        "cache_write": 0,
+        "cost": 0
+      },
+      "session_minus_message_sum_discrepancy": {
+        "input": 603,
+        "output": 204,
+        "reasoning": 0,
+        "cache_read": 0,
+        "cache_write": 0
+      },
+      "observed_generation_ms": 13387975,
+      "observed_generation": "3h43m08s",
+      "generation_measurable_assistant_messages": 113,
+      "interruption_events": [
+        {
+          "type": "provider.transport",
+          "message": "Connection lost while reading the response: ECONNRESET: The socket connection was closed unexpectedly. For more information, pass `verbose: true` in the second argument to fetch()",
+          "timestamp": "2026-12-12T02:29:51.756000+00:00"
+        },
+        {
+          "type": "aborted",
+          "message": "Step interrupted",
+          "timestamp": "2026-12-12T06:54:24.708000+00:00"
+        }
+      ]
+    },
+    {
+      "file": "05-uniqueness.json",
+      "session_id": "ses_d96ed1bddffeViXQAIllaHLg3K",
+      "title": "Solveur unicité tâche 05",
+      "outcome": "succeeded",
+      "model": {
+        "id": "qwen38-local:64k",
+        "providerID": "Ollama",
+        "variant": "medium"
+      },
+      "agent": "build",
+      "location_directory": "/home/kerestes/Sudoku_Solver_Harpia",
+      "project_id": "609a4e531e71344678b3c19c2f8aaf3473d52caf",
+      "start_utc": "2026-12-12T07:06:15.481000+00:00",
+      "end_utc": "2026-12-12T07:18:46.464000+00:00",
+      "wall_clock_ms": 750983,
+      "wall_clock": "0h12m31s",
+      "assistant_message_count": 16,
+      "user_message_count": 1,
+      "synthetic_or_idle_message_count": 1,
+      "total_message_count": 18,
+      "tool_call_count": 23,
+      "tool_calls_by_type": {
+        "edit": 4,
+        "glob": 1,
+        "read": 11,
+        "shell": 5,
+        "write": 2
+      },
+      "tool_failure_count": 0,
+      "tokens": {
+        "input": 31303,
+        "output": 16025,
+        "reasoning": 0,
+        "cache_read": 466783,
+        "cache_write": 0
+      },
+      "tokens_excluding_cache_read": 47328,
+      "accounted_token_volume": 514111,
+      "recorded_api_cost_usd": 0,
+      "message_level_token_sum": {
+        "input": 30700,
+        "output": 15711,
+        "reasoning": 0,
+        "cache_read": 466783,
+        "cache_write": 0,
+        "cost": 0
+      },
+      "session_minus_message_sum_discrepancy": {
+        "input": 603,
+        "output": 314,
+        "reasoning": 0,
+        "cache_read": 0,
+        "cache_write": 0
+      },
+      "observed_generation_ms": 750589,
+      "observed_generation": "0h12m31s",
+      "generation_measurable_assistant_messages": 16,
+      "interruption_events": []
+    },
+    {
+      "file": "06-puzzle-datasets.json",
+      "session_id": "ses_d96c1ac47ffeErmya0PxT2OLmI",
+      "title": "Générateur de grilles",
+      "outcome": "succeeded",
+      "model": {
+        "id": "qwen38-local:64k",
+        "providerID": "Ollama",
+        "variant": "medium"
+      },
+      "agent": "build",
+      "location_directory": "/home/kerestes/Sudoku_Solver_Harpia",
+      "project_id": "609a4e531e71344678b3c19c2f8aaf3473d52caf",
+      "start_utc": "2026-12-12T07:53:42.098000+00:00",
+      "end_utc": "2026-12-12T11:55:18.948000+00:00",
+      "wall_clock_ms": 14496850,
+      "wall_clock": "4h01m37s",
+      "assistant_message_count": 98,
+      "user_message_count": 2,
+      "synthetic_or_idle_message_count": 11,
+      "total_message_count": 111,
+      "tool_call_count": 114,
+      "tool_calls_by_type": {
+        "edit": 13,
+        "read": 36,
+        "shell": 42,
+        "write": 23
+      },
+      "tool_failure_count": 0,
+      "tokens": {
+        "input": 164894,
+        "output": 183700,
+        "reasoning": 0,
+        "cache_read": 6949635,
+        "cache_write": 0
+      },
+      "tokens_excluding_cache_read": 348594,
+      "accounted_token_volume": 7298229,
+      "recorded_api_cost_usd": 0,
+      "message_level_token_sum": {
+        "input": 164291,
+        "output": 183542,
+        "reasoning": 0,
+        "cache_read": 6949635,
+        "cache_write": 0,
+        "cost": 0
+      },
+      "session_minus_message_sum_discrepancy": {
+        "input": 603,
+        "output": 158,
+        "reasoning": 0,
+        "cache_read": 0,
+        "cache_write": 0
+      },
+      "observed_generation_ms": 14494405,
+      "observed_generation": "4h01m34s",
+      "generation_measurable_assistant_messages": 98,
+      "interruption_events": [
+        {
+          "type": "aborted",
+          "message": "Step interrupted",
+          "timestamp": "2026-12-12T10:56:24.204000+00:00"
+        }
+      ]
+    },
+    {
+      "file": "07-web-workers.json",
+      "session_id": "ses_d95864883ffeHDH9jmQMujJ1Hv",
+      "title": "Tâche 07 couche workers",
+      "outcome": "succeeded",
+      "model": {
+        "id": "qwen38-local:64k",
+        "providerID": "Ollama",
+        "variant": "medium"
+      },
+      "agent": "build",
+      "location_directory": "/home/kerestes/Sudoku_Solver_Harpia",
+      "project_id": "609a4e531e71344678b3c19c2f8aaf3473d52caf",
+      "start_utc": "2026-12-12T13:38:11.484000+00:00",
+      "end_utc": "2026-12-12T16:13:09.395000+00:00",
+      "wall_clock_ms": 9297911,
+      "wall_clock": "2h34m58s",
+      "assistant_message_count": 90,
+      "user_message_count": 1,
+      "synthetic_or_idle_message_count": 2,
+      "total_message_count": 93,
+      "tool_call_count": 103,
+      "tool_calls_by_type": {
+        "edit": 26,
+        "grep": 3,
+        "read": 33,
+        "shell": 32,
+        "write": 9
+      },
+      "tool_failure_count": 1,
+      "tokens": {
+        "input": 136032,
+        "output": 123897,
+        "reasoning": 0,
+        "cache_read": 7324823,
+        "cache_write": 0
+      },
+      "tokens_excluding_cache_read": 259929,
+      "accounted_token_volume": 7584752,
+      "recorded_api_cost_usd": 0,
+      "message_level_token_sum": {
+        "input": 135430,
+        "output": 123622,
+        "reasoning": 0,
+        "cache_read": 7324823,
+        "cache_write": 0,
+        "cost": 0
+      },
+      "session_minus_message_sum_discrepancy": {
+        "input": 602,
+        "output": 275,
+        "reasoning": 0,
+        "cache_read": 0,
+        "cache_write": 0
+      },
+      "observed_generation_ms": 9296465,
+      "observed_generation": "2h34m56s",
+      "generation_measurable_assistant_messages": 90,
+      "interruption_events": []
+    },
+    {
+      "file": "08-play-screen.json",
+      "session_id": "ses_d94adeabcffeNYpEfK82903UqH",
+      "title": "Tâche 08 écran jouer",
+      "outcome": "succeeded",
+      "model": {
+        "id": "qwen38-local:64k",
+        "providerID": "Ollama",
+        "variant": "medium"
+      },
+      "agent": "build",
+      "location_directory": "/home/kerestes/Sudoku_Solver_Harpia",
+      "project_id": "609a4e531e71344678b3c19c2f8aaf3473d52caf",
+      "start_utc": "2026-12-12T17:34:31.265000+00:00",
+      "end_utc": "2026-12-12T18:40:28.017000+00:00",
+      "wall_clock_ms": 3956752,
+      "wall_clock": "1h05m57s",
+      "assistant_message_count": 79,
+      "user_message_count": 1,
+      "synthetic_or_idle_message_count": 1,
+      "total_message_count": 81,
+      "tool_call_count": 114,
+      "tool_calls_by_type": {
+        "edit": 29,
+        "read": 27,
+        "shell": 51,
+        "write": 7
+      },
+      "tool_failure_count": 2,
+      "tokens": {
+        "input": 43893,
+        "output": 64144,
+        "reasoning": 0,
+        "cache_read": 5415964,
+        "cache_write": 0
+      },
+      "tokens_excluding_cache_read": 108037,
+      "accounted_token_volume": 5524001,
+      "recorded_api_cost_usd": 0,
+      "message_level_token_sum": {
+        "input": 43292,
+        "output": 63855,
+        "reasoning": 0,
+        "cache_read": 5415964,
+        "cache_write": 0,
+        "cost": 0
+      },
+      "session_minus_message_sum_discrepancy": {
+        "input": 601,
+        "output": 289,
+        "reasoning": 0,
+        "cache_read": 0,
+        "cache_write": 0
+      },
+      "observed_generation_ms": 3954745,
+      "observed_generation": "1h05m55s",
+      "generation_measurable_assistant_messages": 79,
+      "interruption_events": []
+    },
+    {
+      "file": "09-solve-screen.json",
+      "session_id": "ses_d943727c4ffeC65sDGsU0vqS6W",
+      "title": "Tâche 09 écran résoudre",
+      "outcome": "succeeded",
+      "model": {
+        "id": "qwen38-local:64k",
+        "providerID": "Ollama",
+        "variant": "medium"
+      },
+      "agent": "build",
+      "location_directory": "/home/kerestes/Sudoku_Solver_Harpia",
+      "project_id": "609a4e531e71344678b3c19c2f8aaf3473d52caf",
+      "start_utc": "2026-12-12T19:44:14.424000+00:00",
+      "end_utc": "2026-12-12T21:15:49.368000+00:00",
+      "wall_clock_ms": 5494944,
+      "wall_clock": "1h31m35s",
+      "assistant_message_count": 90,
+      "user_message_count": 1,
+      "synthetic_or_idle_message_count": 3,
+      "total_message_count": 94,
+      "tool_call_count": 108,
+      "tool_calls_by_type": {
+        "edit": 26,
+        "grep": 2,
+        "read": 39,
+        "shell": 32,
+        "write": 9
+      },
+      "tool_failure_count": 0,
+      "tokens": {
+        "input": 148954,
+        "output": 74592,
+        "reasoning": 0,
+        "cache_read": 6899405,
+        "cache_write": 0
+      },
+      "tokens_excluding_cache_read": 223546,
+      "accounted_token_volume": 7122951,
+      "recorded_api_cost_usd": 0,
+      "message_level_token_sum": {
+        "input": 148352,
+        "output": 74262,
+        "reasoning": 0,
+        "cache_read": 6899405,
+        "cache_write": 0,
+        "cost": 0
+      },
+      "session_minus_message_sum_discrepancy": {
+        "input": 602,
+        "output": 330,
+        "reasoning": 0,
+        "cache_read": 0,
+        "cache_write": 0
+      },
+      "observed_generation_ms": 5492185,
+      "observed_generation": "1h31m32s",
+      "generation_measurable_assistant_messages": 90,
+      "interruption_events": []
+    },
+    {
+      "file": "10-verify-screen.json",
+      "session_id": "ses_d93bff1adffeUdDBPzv1hmIzBs",
+      "title": "Écran vérifier task 10",
+      "outcome": "succeeded",
+      "model": {
+        "id": "qwen38-local:64k",
+        "providerID": "Ollama",
+        "variant": "medium"
+      },
+      "agent": "build",
+      "location_directory": "/home/kerestes/Sudoku_Solver_Harpia",
+      "project_id": "609a4e531e71344678b3c19c2f8aaf3473d52caf",
+      "start_utc": "2026-12-12T21:54:27.060000+00:00",
+      "end_utc": "2026-12-12T22:33:04.309000+00:00",
+      "wall_clock_ms": 2317249,
+      "wall_clock": "0h38m37s",
+      "assistant_message_count": 42,
+      "user_message_count": 1,
+      "synthetic_or_idle_message_count": 1,
+      "total_message_count": 44,
+      "tool_call_count": 63,
+      "tool_calls_by_type": {
+        "edit": 12,
+        "grep": 1,
+        "read": 29,
+        "shell": 17,
+        "write": 4
+      },
+      "tool_failure_count": 0,
+      "tokens": {
+        "input": 57141,
+        "output": 35501,
+        "reasoning": 0,
+        "cache_read": 2452292,
+        "cache_write": 0
+      },
+      "tokens_excluding_cache_read": 92642,
+      "accounted_token_volume": 2544934,
+      "recorded_api_cost_usd": 0,
+      "message_level_token_sum": {
+        "input": 56539,
+        "output": 35131,
+        "reasoning": 0,
+        "cache_read": 2452292,
+        "cache_write": 0,
+        "cost": 0
+      },
+      "session_minus_message_sum_discrepancy": {
+        "input": 602,
+        "output": 370,
+        "reasoning": 0,
+        "cache_read": 0,
+        "cache_write": 0
+      },
+      "observed_generation_ms": 2316196,
+      "observed_generation": "0h38m36s",
+      "generation_measurable_assistant_messages": 42,
+      "interruption_events": []
+    },
+    {
+      "file": "11-integration.json",
+      "session_id": "ses_d9199ee51ffe4YcZKpEyt0IFcP",
+      "title": "Tâche 11 intégration et polish",
+      "outcome": "succeeded",
+      "model": {
+        "id": "qwen38-local:64k",
+        "providerID": "Ollama",
+        "variant": "medium"
+      },
+      "agent": "build",
+      "location_directory": "/home/kerestes/Sudoku_Solver_Harpia",
+      "project_id": "609a4e531e71344678b3c19c2f8aaf3473d52caf",
+      "start_utc": "2026-12-13T07:55:12.698000+00:00",
+      "end_utc": "2026-12-13T09:12:05.600000+00:00",
+      "wall_clock_ms": 4612902,
+      "wall_clock": "1h16m53s",
+      "assistant_message_count": 60,
+      "user_message_count": 1,
+      "synthetic_or_idle_message_count": 2,
+      "total_message_count": 63,
+      "tool_call_count": 88,
+      "tool_calls_by_type": {
+        "edit": 12,
+        "grep": 2,
+        "read": 40,
+        "shell": 31,
+        "write": 3
+      },
+      "tool_failure_count": 0,
+      "tokens": {
+        "input": 218232,
+        "output": 41662,
+        "reasoning": 0,
+        "cache_read": 5274800,
+        "cache_write": 0
+      },
+      "tokens_excluding_cache_read": 259894,
+      "accounted_token_volume": 5534694,
+      "recorded_api_cost_usd": 0,
+      "message_level_token_sum": {
+        "input": 217630,
+        "output": 41311,
+        "reasoning": 0,
+        "cache_read": 5274800,
+        "cache_write": 0,
+        "cost": 0
+      },
+      "session_minus_message_sum_discrepancy": {
+        "input": 602,
+        "output": 351,
+        "reasoning": 0,
+        "cache_read": 0,
+        "cache_write": 0
+      },
+      "observed_generation_ms": 4611407,
+      "observed_generation": "1h16m51s",
+      "generation_measurable_assistant_messages": 60,
+      "interruption_events": []
+    }
+  ],
+  "totals": {
+    "session_count": 12,
+    "tokens": {
+      "input": 1225306,
+      "output": 1057418,
+      "reasoning": 0,
+      "cache_read": 56163796,
+      "cache_write": 0,
+      "accounted_token_volume": 58446520,
+      "tokens_excluding_cache_read": 2282724
+    },
+    "recorded_api_cost_usd": 0,
+    "tool_call_count": 993,
+    "tool_failure_count": 7,
+    "wall_clock_ms_sum_of_sessions": 94925687,
+    "wall_clock_sum_of_sessions": "26h22m06s"
+  }
+}

@@ -1,0 +1,1494 @@
+{
+  "info": {
+    "id": "ses_d96ed1bddffeViXQAIllaHLg3K",
+    "projectID": "609a4e531e71344678b3c19c2f8aaf3473d52caf",
+    "agent": "build",
+    "model": {
+      "id": "qwen38-local:64k",
+      "providerID": "Ollama",
+      "variant": "medium"
+    },
+    "cost": 0,
+    "tokens": {
+      "input": 31303,
+      "output": 16025,
+      "reasoning": 0,
+      "cache": {
+        "read": 466783,
+        "write": 0
+      }
+    },
+    "outcome": "succeeded",
+    "time": {
+      "created": 1797059175481,
+      "updated": 1797059926464,
+      "busy": 1797059175528,
+      "idle": 1797059926468,
+      "viewed": 1797059926468
+    },
+    "title": "Solveur unicité tâche 05",
+    "location": {
+      "directory": "/home/kerestes/Sudoku_Solver_Harpia"
+    }
+  },
+  "messages": [
+    {
+      "id": "msg_26912e426001fRK2mGLmj9Wbog",
+      "time": {
+        "created": 1797059175541
+      },
+      "text": "Lis la tâche définie dans le fichier `tasks\\05-solveur-unicite.md` et réalise-la.\n\nTu disposes du code existant et des documents du projet, mais tu n'as pas accès aux conversations des sessions précédentes.\n\nPrends connaissance des informations nécessaires à la réalisation de cette tâche.\n\nTu es responsable de son implémentation et de sa validation. Les décisions techniques et les méthodes de travail restent libres.\n\nLorsque tu considères la tâche terminée, mets à jour son statut ainsi que les informations nécessaires aux tâches suivantes.\n\nIndique explicitement que la tâche est terminée et arrête-toi. Ne commence pas la tâche suivante. \n",
+      "files": [],
+      "agents": [],
+      "type": "user"
+    },
+    {
+      "id": "msg_26912e489001vfUPO7Ucl6nzdz",
+      "time": {
+        "created": 1797059175569,
+        "firstToken": 1797059195687,
+        "streamed": 1797059198258,
+        "completed": 1797059198287
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "qwen38-local:64k",
+        "providerID": "Ollama",
+        "variant": "medium"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "Let's start by reading the task file and exploring the project structure.",
+          "native": {
+            "reasoningField": "reasoning"
+          },
+          "time": {
+            "created": 1797059195689,
+            "completed": 1797059198247
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_4x7769x4",
+          "name": "read",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "path": "tasks/05-solveur-unicite.md"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Read file tasks/05-solveur-unicite.md, lines 1-140\n1: # T05 — Solveur d'unicité (4 résultats)\n2: \n3: **Statut :** non démarrée\n4: \n5: ## Contexte du projet\n6: \n7: « Sudoku Studio » (écran « Vérifier ») doit déterminer si un Sudoku possède une\n8: solution unique. Cette tâche implémente une variante non récursive du Dancing\n9: Links capable de poursuivre l'exploration après avoir trouvé une première\n10: solution, afin de distinguer quatre résultats. Voir `tasks/README.md` pour\n11: l'index et les décisions d'architecture.\n12: \n13: Tâches précédentes : T01, T02, T03. Le solveur non récursif existe dans\n14: `src/engine/solverIterative.ts` avec option `maxSolutions` (peut poursuivre la\n15: recherche après la première solution), `hasConflicts` de T02.\n16: \n17: ## Objectif\n18: \n19: Déterminer si un problème de Sudoku (grille complète ou partiellement remplie)\n20: possède une solution unique, et distinguer quatre résultats :\n21: \n22: 1. **Grille invalide** — les valeurs initiales contiennent des contradictions.\n23: 2. **Aucune solution** — les valeurs initiales ne contiennent pas de contradiction\n24:    immédiate, mais aucune solution complète n'existe.\n25: 3. **Solution unique** — une solution a été trouvée et l'absence d'une deuxième\n26:    solution a été démontrée.\n27: 4. **Solutions multiples** — au moins deux solutions distinctes existent.\n28: \n29: La recherche doit s'arrêter dès qu'une **deuxième** solution distincte est trouvée\n30: (il n'est pas nécessaire de compter toutes les solutions).\n31: \n32: ## Exigences fonctionnelles\n33: \n34: - Entrée : grille `number[]` (partielle ou complète), taille N ∈ {4, 9, 16, 25}.\n35: - **Étape 1** — Valider les valeurs données avec `hasConflicts(grid, size)` :\n36:   si conflit → résultat **invalide** (pas de recherche).\n37: - **Étape 2** — Chercher la première solution avec le solveur DLX non récursif.\n38:   - Aucune solution trouvée → résultat **aucune solution**.\n39: - **Étape 3** — Poursuivre la recherche pour trouver une **seconde** solution\n40:   distincte (`maxSolutions: 2`).\n41:   - Deuxième solution trouvée → résultat **solutions multiples** (renvoyer les\n42:     deux solutions et les cellules différentes entre elles).\n43:   - Recherche épuisée sans deuxième solution → résultat **solution unique**\n44:     (renvoyer la solution trouvée).\n45: - **Annulation coopérative** : option `cancel`; si la recherche est interrompue,\n46:   le résultat est `cancelled` (jamais interprété comme absence de solution ou\n47:   d'unicité).\n48: \n49: ## Exigences techniques\n50: \n51: - Fichier : `src/engine/uniqueness.ts`.\n52: - Utiliser le solveur non récursif de T03 (`solveSudokuIterative`) avec\n53:   `maxSolutions: 2`. **Ne pas** réimplémenter la boucle de recherche.\n54: - Fichier `src/engine/uniqueness.ts` expose :\n55: \n56: ```ts\n57: type UniquenessResult = 'invalid' | 'no-solution' | 'unique' | 'multiple' | 'cancelled';\n58: \n59: interface UniquenessStats {\n60:   timeMs: number;\n61:   candidatesExplored: number;\n62:   backtracks: number;\n63: }\n64: \n65: interface UniquenessOutcome {\n66:   result: UniquenessResult;\n67:   solutions: number[][] | null;   // [solution1] ou [solution1, solution2] ou null\n68:   differences: number[] | null;   // indices (0..N²-1) des cellules différentes entre les 2 solutions (si multiple)\n69:   stats: UniquenessStats;\n70: }\n71: \n72: function checkUniqueness(grid: number[], size: number, opts?: DLXOptions): UniquenessOutcome;\n73: ```\n74: \n75: - `differences` : calculer les indices des cellules où les deux solutions\n76:   diffèrent (utile pour l'écran « Vérifier » qui met en évidence les\n77:   différences — T10).\n78: - Le temps `timeMs` couvre toute la recherche (étapes 2 et 3).\n79: \n80: ## Tests exigés\n81: \n82: `src/engine/uniqueness.test.ts`.\n83: \n84: **Grilles de test :**\n85: \n86: - **Invalide** (conflit immédiat) — 4×4 :\n87:   ```\n88:   1 1 3 4\n89:   3 4 1 2\n90:   2 3 4 1\n91:   4 1 2 3\n92:   ```\n93:   (la ligne 0 contient deux 1 → conflit immédiat, détecté par `hasConflicts`.)\n94: - **Aucune solution** (sans conflit immédiat) — 4×4 :\n95:   ```\n96:   1 2 3 0\n97:   3 4 1 0\n98:   4 1 2 0\n99:   2 3 0 4\n100:   ```\n101: - **Solution unique** — 4×4 :\n102:   ```\n103:   1 2 3 4\n104:   3 4 1 2\n105:   2 3 0 1\n106:   4 1 2 3\n107:   ```\n108:   ((2,2) forcé à 4 → unique.)\n109: - **Solutions multiples** — 4×4 :\n110:   ```\n111:   1 2 3 4\n112:   3 4 1 2\n113:   0 0 0 0\n114:   0 0 0 0\n115:   ```\n116:   (au moins 2 solutions ; vérifier que `differences` contient les cellules\n117:   différentes et que les deux solutions sont valides et distinctes.)\n118: - **Annulation** : grille 25×25, annuler → résultat `cancelled`.\n119: \n120: **Tests à couvrir :**\n121: \n122: - Chacun des 4 résultats + annulation.\n123: - Pour « multiple » : les deux solutions sont valides (`isValidGrid`), distinctes,\n124:   et `differences` correspond aux cellules où elles diffèrent.\n125: - Pour « unique » : une seule solution renvoyée.\n126: - Les statistiques sont renvoyées.\n127: \n128: ## Critères d'acceptation\n129: \n130: - [ ] Les 4 résultats + annulation sont correctement détectés.\n131: - [ ] Pour « multiple », les 2 solutions et les différences sont renvoyées.\n132: - [ ] La recherche s'arrête dès la 2e solution (pas de comptage complet).\n133: - [ ] Tous les tests passent ; le code est linté.\n134: - [ ] Commit : `T05: solveur d'unicité (4 résultats)`.\n135: \n136: ## Notes pour les sessions suivantes\n137: \n138: - Ce solveur est utilisé par l'écran « Vérifier » (T10) via un web worker (T07).\n139: - Le générateur de grilles (T06) utilise ce solveur pour vérifier l'unicité lors\n140:   de la suppression des indices."
+              }
+            ],
+            "metadata": {
+              "truncated": false
+            }
+          },
+          "time": {
+            "created": 1797059197391,
+            "ran": 1797059198252,
+            "completed": 1797059198274
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_2i5hxn0b",
+          "name": "read",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "path": "."
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Read directory ., entries 1-19\n.git/\ndist/\nnode_modules/\npublic/\nscripts/\nsrc/\ntasks/\n.gitignore\n.prettierignore\n.prettierrc.json\neslint.config.js\nindex.html\npackage-lock.json\npackage.json\nREADME.md\ntsconfig.app.json\ntsconfig.json\ntsconfig.node.json\nvite.config.ts"
+              }
+            ],
+            "metadata": {
+              "truncated": false
+            }
+          },
+          "time": {
+            "created": 1797059198210,
+            "ran": 1797059198256,
+            "completed": 1797059198272
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "1c821db19b6c312f225a7fa23429d07bda53c153",
+        "end": "1c821db19b6c312f225a7fa23429d07bda53c153",
+        "files": []
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 6137,
+        "output": 75,
+        "reasoning": 0,
+        "cache": {
+          "read": 0,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_269133d5f001EeIaQl3FPWs5fw",
+      "time": {
+        "created": 1797059198310,
+        "firstToken": 1797059201824,
+        "streamed": 1797059205497,
+        "completed": 1797059205514
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "qwen38-local:64k",
+        "providerID": "Ollama",
+        "variant": "medium"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "Let's take a look at the project structure, the task's README, and the existing solver code.",
+          "native": {
+            "reasoningField": "reasoning"
+          },
+          "time": {
+            "created": 1797059201825,
+            "completed": 1797059205488
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_wipq62a4",
+          "name": "read",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "path": "tasks/README.md"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Read file tasks/README.md, lines 1-88\n1: # Plan de développement — Sudoku Studio\n2: \n3: Ce répertoire `tasks/` contient la décomposition du projet en tâches.\n4: \n5: **Règle d'or :** chaque tâche est exécutée dans une **session indépendante**, sans\n6: accès à l'historique des conversations précédentes. Chaque fichier de tâche est\n7: donc **autonome** : il contient tout le contexte nécessaire pour être exécuté\n8: tel quel.\n9: \n10: ## Comment utiliser ce plan\n11: \n12: 1. Lire ce fichier pour comprendre l'ensemble et l'ordre.\n13: 2. Ouvrir le fichier de la **tâche suivante** (celle dont le statut est\n14:    « non démarrée » et qui n'a pas de dépendance non remplie).\n15: 3. À l'intérieur d'une session de tâche :\n16:    - Lire d'abord ce `README.md` puis ce fichier de tâche.\n17:    - Inspecter le code déjà présent dans le dépôt (`git log --oneline` indique les\n18:      tâches déjà terminées ; `ls src/` montre l'état actuel).\n19:    - Implémenter la tâche.\n20:    - À la fin : lancer les tests (`npm test`), `npm run lint`, `npm run build`,\n21:      puis faire un commit (`git add -A && git commit -m \"T0X: <titre>\"`).\n22: \n23: ## Objectif général du projet\n24: \n25: Développer une application web **« Sudoku Studio »** comportant trois écrans :\n26: \n27: 1. **Jouer** — jouer au Sudoku 9×9 et 16×16 avec des grilles prédéfinies valides\n28:    (solution unique) et plusieurs niveaux de difficulté.\n29: 2. **Résoudre** — résoudre un Sudoku (4×4, 9×9, 16×16, 25×25) avec trois\n30:    algorithmes Dancing Links (récursif, non récursif, parallèle non récursif)\n31:    et comparer leurs performances.\n32: 3. **Vérifier** — vérifier la validité et l'unicité d'un Sudoku et distinguer\n33:    quatre résultats : invalide, aucune solution, solution unique, solutions\n34:    multiples.\n35: \n36: **Exigences transverses :**\n37: - Moteurs algorithmiques génériques pour toutes les tailles (4/9/16/25), sans\n38:   réimplémenter par taille.\n39: - Capacité à traiter des problèmes difficiles en 16×16 et 25×25.\n40: - Les calculs longs ne doivent pas bloquer l'interface (web workers).\n41: - Recherche interrompable ; une recherche interrompue **ne doit jamais** être\n42:   considérée comme une preuve d'absence de solution ni d'unicité.\n43: - Plusieurs résolutions successives sans redémarrer l'application.\n44: - Interface moderne, intuitive et agréable ; application fonctionnelle,\n45:   performante et maintenable.\n46: \n47: ## Ordre de réalisation\n48: \n49: | N° | Tâche | Dépend de | Statut |\n50: |----|-------|-----------|--------|\n51: | T01 | Squelette du projet (Vite + React + TS) | — | terminée |\n52: | T02 | Modèle Sudoku et validation | T01 | terminée |\n53: | T03 | Dancing Links — cœur (récursif + non récursif) | T02 | terminée |\n54: | T04 | Dancing Links parallèle non récursif | T03 | terminée |\n55: | T05 | Solveur d'unicité (4 résultats) | T03 | non démarrée |\n56: | T06 | Générateur de grilles et données prédéfinies | T03, T05 | non démarrée |\n57: | T07 | Couche web workers | T03, T04, T05 | non démarrée |\n58: | T08 | Écran « Jouer » | T02, T06 | non démarrée |\n59: | T09 | Écran « Résoudre » | T03, T04, T06, T07 | non démarrée |\n60: | T10 | Écran « Vérifier » | T05, T06, T07 | non démarrée |\n61: | T11 | Intégration, performances, polish, documentation | T08, T09, T10 | non démarrée |\n62: \n63: ## Décisions d'architecture (à respecter)\n64: \n65: - **Frontend** : Vite + React + TypeScript. Style en CSS pur (variables CSS),\n66:   pas de framework CSS.\n67: - **Moteurs** : TypeScript pur dans `src/engine/`, **sans** dépendance React ni\n68:   DOM (testable sous Node, utilisable dans des web workers).\n69: - **Perf** : les recherches s'exécutent dans des web workers (`src/workers/`)\n70:   pour ne pas bloquer l'interface.\n71: - **Format de grille** : tableau plat `number[]` de longueur N² ; `0` = vide,\n72:   sinon `1..N`. En texte : chaîne de chiffres, `0`/`.`/`-` = vide.\n73: - **Ordre des candidats dans le DLX** : paramétrable `'forward'` / `'reverse'` /\n74:   `'random'`.\n75: - **Statistiques** (par exécution) : `timeMs`, `candidatesExplored` (nombre de\n76:   candidats choisis/couverts), `backtracks` (nombre de retours en arrière).\n77: - **Format des données prédéfinies** : JSON, `{ size, difficulty, grid, solution }`\n78:   où `grid`/`solution` sont des chaînes de chiffres (0 = vide).\n79: \n80: ## Conventions\n81: \n82: - Les identifiants de code sont en anglais (camelCase / kebab-case selon le\n83:   contexte). Les fichiers de tâche sont en français.\n84: - Les tests unitaires vivent dans `src/**/*.test.ts` et s'exécutent via\n85:   `npm test` (Vitest).\n86: - Un commit par tâche (ou plus).\n87: - Le code doit être lisible et maintenable : fonctions pures, modules séparés,\n88:   pas de logique métier dans les composants React."
+              }
+            ],
+            "metadata": {
+              "truncated": false
+            }
+          },
+          "time": {
+            "created": 1797059203543,
+            "ran": 1797059205491,
+            "completed": 1797059205504
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_vrtavj1c",
+          "name": "read",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "path": "src/engine/solverIterative.ts"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Read file src/engine/solverIterative.ts, lines 1-328\n1: import { DLX } from './dlx'\n2: import type { DLXNode, DLXOrder, DLXOptions, DLXResult, SolverStats } from './dlx'\n3: import { isValidGrid } from './sudoku'\n4: \n5: /**\n6:  * Solveur Sudoku par algorithme X / Dancing Links, variante **non récursive**\n7:  * (pile explicite de décisions).\n8:  *\n9:  * Résout exactement les mêmes problèmes que la version récursive, avec les\n10:  * mêmes solutions pour un même ordre des candidats. Capable de poursuivre la\n11:  * recherche après la première solution (option `maxSolutions`), indispensable\n12:  * pour le solveur d'unicité (T05).\n13:  *\n14:  * Principe : chaque frame de la pile représente une colonne couverte dont on\n15:  * parcourt les candidats (lignes). Choisir un candidat (couvrir une ligne)\n16:  * fait descendre : on sélectionne la colonne la plus contrainte, on la couvre\n17:  * et on pousse un nouveau frame. Le retour en arrière (backtrack) consiste à\n18:  * restaurer la ligne couverte (`uncoverRow`) puis, si la colonne n'a plus de\n19:  * candidats, à restaurer la colonne (`uncover`) et à popper le frame. Les\n20:  * opérations cover/uncover restent réversibles tout au long de l'exploration.\n21:  *\n22:  * @param grid Grille N² en tableau plat (0 = vide, sinon 1..N).\n23:  * @param size Taille du Sudoku (4, 9, 16 ou 25).\n24:  * @param opts Options (ordre des candidats, maxSolutions, annulation coopérative).\n25:  * @returns Résultat : `status` ('solved' / 'no-solution' / 'cancelled'),\n26:  *   `solutions` (tableau de 1 à maxSolutions solutions, chacune en tableau\n27:  *   plat `number[]` de longueur N², ou null) et `stats`.\n28:  *\n29:  * Une grille invalide (mauvaise longueur, valeur hors domaine, ou conflit)\n30:  * est retournée immédiatement comme 'no-solution'.\n31:  */\n32: export function solveSudokuIterative(grid: number[], size: number, opts?: DLXOptions): DLXResult {\n33:   const startTime = performance.now()\n34:   const order: DLXOrder = opts?.order ?? 'forward'\n35:   const maxSolutions = opts?.maxSolutions ?? 1\n36:   const cancel = opts?.cancel\n37:   const rng = opts?.rng ?? Math.random\n38: \n39:   if (!isValidGrid(grid, size)) {\n40:     return {\n41:       status: 'no-solution',\n42:       solutions: null,\n43:       stats: {\n44:         timeMs: Math.round(performance.now() - startTime),\n45:         candidatesExplored: 0,\n46:         backtracks: 0,\n47:       },\n48:     }\n49:   }\n50: \n51:   const search = new IterativeSudokuSearch(grid, size, order, maxSolutions, cancel, rng, startTime)\n52:   while (search.step()) {\n53:     // Avance la recherche d'une itération (un « pas ») à la fois.\n54:   }\n55:   return search.finish()\n56: }\n57: \n58: /**\n59:  * Recherche Dancing Links non récursive pilotable pas à pas.\n60:  *\n61:  * Encapsule la structure de données DLX **propre** à une recherche (sa propre\n62:  * matrice et sa propre pile) ainsi que l'exploration itérative. L'exploration\n63:  * s'avance via {@link IterativeSudokuSearch.step} : chaque appel fait avancer\n64:  * la recherche d'une itération du cycle principal (un choix de candidat +\n65:  * éventuelle descente en profondeur, ou un retour en arrière), ou signale la\n66:  * fin de la recherche (solution trouvée / espace épuisé / annulation).\n67:  *\n68:  * Cette granularité est ce qui permet au solveur parallèle (T04) d'interleave\n69:  * deux recherches indépendantes : chaque instance possède sa propre matrice\n70:  * DLX et sa propre pile et peut être avancée de façon alternée.\n71:  */\n72: export class IterativeSudokuSearch {\n73:   /** Grille d'origine (tableau plat N², 0 = vide). */\n74:   readonly grid: number[]\n75:   /** Taille du Sudoku. */\n76:   readonly size: number\n77:   /**\n78:    * Structure DLX propre à cette recherche (matrice indépendante).\n79:    * Mise à null par {@link IterativeSudokuSearch.free} pour libérer les\n80:    * ressources.\n81:    */\n82:   dlx: DLX | null\n83:   /** Ordre d'exploration des candidats. */\n84:   readonly order: DLXOrder\n85:   /** Nombre de solutions à chercher. */\n86:   readonly maxSolutions: number\n87:   /** Consultée à chaque pas ; si true, la recherche s'arrête en 'cancelled'. */\n88:   readonly cancel?: () => boolean\n89:   /** Générateur aléatoire pour l'ordre 'random'. */\n90:   readonly rng: () => number\n91:   /** Horloge de départ (performance.now). */\n92:   readonly startTime: number\n93: \n94:   /** Solutions trouvées (tableau plat N² par solution). */\n95:   solutions: number[][]\n96:   /** Décisions couvertes, dans l'ordre. */\n97:   assignment: { cell: number; value: number }[]\n98:   /** Pile de frames. */\n99:   stack: Frame[]\n100:   /** Nombre de candidats choisis et couverts. */\n101:   candidatesExplored = 0\n102:   /** Nombre de retours en arrière. */\n103:   backtracks = 0\n104:   /** True si la recherche a été annulée. */\n105:   cancelled = false\n106:   /** True si la recherche est terminée (solution trouvée, espace épuisé ou annulation). */\n107:   finished = false\n108: \n109:   constructor(\n110:     grid: number[],\n111:     size: number,\n112:     order: DLXOrder,\n113:     maxSolutions: number,\n114:     cancel: (() => boolean) | undefined,\n115:     rng: () => number,\n116:     startTime: number,\n117:   ) {\n118:     this.grid = grid\n119:     this.size = size\n120:     this.order = order\n121:     this.maxSolutions = maxSolutions\n122:     this.cancel = cancel\n123:     this.rng = rng\n124:     this.startTime = startTime\n125:     // Matrice DLX indépendante de cette recherche.\n126:     this.dlx = DLX.buildSudoku(grid, size)\n127:     this.solutions = []\n128:     this.assignment = []\n129:     this.stack = []\n130: \n131:     // Première décision (si la grille n'est pas déjà complète).\n132:     if (this.dlx.root.R !== this.dlx.root) {\n133:       const col = this.dlx.selectColumn()\n134:       this.dlx.cover(col)\n135:       this.stack.push({ col, rows: this.dlx.rowsInOrder(col, order, rng), index: 0, current: null })\n136:     }\n137:   }\n138: \n139:   /**\n140:    * Avance la recherche d'une itération du cycle principal (un « pas »).\n141:    *\n142:    * @returns `true` si la recherche peut continuer (un pas a été effectué),\n143:    *   `false` si la recherche est terminée (solution trouvée, espace épuisé\n144:    *   ou annulation).\n145:    */\n146:   step(): boolean {\n147:     if (this.finished || this.cancelled || this.dlx === null) {\n148:       return false\n149:     }\n150:     const dlx = this.dlx\n151:     if (this.cancel?.()) {\n152:       this.cancelled = true\n153:       return false\n154:     }\n155: \n156:     if (dlx.root.R === dlx.root) {\n157:       // Toutes les colonnes couvertes : solution trouvée.\n158:       this.recordSolution()\n159:       if (this.solutions.length >= this.maxSolutions) {\n160:         // Recherche terminée : on restaure toute la pile.\n161:         this.restoreAll()\n162:         this.finished = true\n163:         return false\n164:       }\n165:       // Poursuite : remonter la pile jusqu'à un frame avec un candidat suivant.\n166:       let advanced = false\n167:       while (this.stack.length > 0) {\n168:         const frame = this.stack[this.stack.length - 1]\n169:         if (frame.index < frame.rows.length) {\n170:           this.advanceAndDescend(frame)\n171:           advanced = true\n172:           break\n173:         }\n174:         this.popFrame(frame)\n175:         this.stack.pop()\n176:       }\n177:       if (!advanced) {\n178:         this.finished = true\n179:         return false\n180:       }\n181:       return true\n182:     }\n183: \n184:     // Pas de solution : le frame du haut est la colonne active ; on avance.\n185:     const frame = this.stack[this.stack.length - 1]\n186:     if (frame === undefined) {\n187:       // Pile vide et colonnes restantes : recherche épuisée.\n188:       this.finished = true\n189:       return false\n190:     }\n191:     if (frame.index < frame.rows.length) {\n192:       this.advanceAndDescend(frame)\n193:       return true\n194:     }\n195:     // Plus de candidat pour ce frame : on remonte.\n196:     this.popFrame(frame)\n197:     this.stack.pop()\n198:     return true\n199:   }\n200: \n201:   /** Statistiques au moment de l'appel. */\n202:   get stats(): SolverStats {\n203:     return {\n204:       timeMs: Math.round(performance.now() - this.startTime),\n205:       candidatesExplored: this.candidatesExplored,\n206:       backtracks: this.backtracks,\n207:     }\n208:   }\n209: \n210:   /** Statut courant de la recherche. */\n211:   get status(): 'solved' | 'no-solution' | 'cancelled' {\n212:     if (this.cancelled) {\n213:       return 'cancelled'\n214:     }\n215:     if (this.solutions.length > 0) {\n216:       return 'solved'\n217:     }\n218:     return 'no-solution'\n219:   }\n220: \n221:   /**\n222:    * Termine la recherche et retourne le résultat final.\n223:    *\n224:    * Doit être appelé une fois que {@link IterativeSudokuSearch.step} a retourné\n225:    * `false`. Le temps `timeMs` est mesuré jusqu'ici.\n226:    */\n227:   finish(): DLXResult {\n228:     const status: 'solved' | 'no-solution' | 'cancelled' = this.status\n229:     return {\n230:       status,\n231:       solutions: this.solutions.length > 0 ? this.solutions : null,\n232:       stats: this.stats,\n233:     }\n234:   }\n235: \n236:   /**\n237:    * Libère les ressources de cette recherche : met à null la matrice DLX et\n238:    * vide la pile et les solutions. À appeler une fois la recherche terminée,\n239:    * en particulier pour la recherche interrompue par le solveur parallèle.\n240:    */\n241:   free(): void {\n242:     this.dlx = null\n243:     this.stack = []\n244:     this.assignment = []\n245:     this.solutions = []\n246:   }\n247: \n248:   /** Récupère la solution courante : valeurs données + décisions couvertes. */\n249:   private recordSolution(): void {\n250:     const solution = [...this.grid]\n251:     for (const { cell, value } of this.assignment) {\n252:       solution[cell] = value\n253:     }\n254:     this.solutions.push(solution)\n255:   }\n256: \n257:   /**\n258:    * Avance le frame sur son prochain candidat : restore la ligne courante\n259:    * (si elle existe), couvre la ligne suivante, puis descend en couvrant la\n260:    * colonne la plus contrainte (et en poussant un nouveau frame) si des\n261:    * colonnes restent.\n262:    */\n263:   private advanceAndDescend(frame: Frame): void {\n264:     const dlx = this.dlx\n265:     if (!dlx) {\n266:       return\n267:     }\n268:     if (frame.current) {\n269:       dlx.uncoverRow(frame.current, frame.col)\n270:       this.backtracks++\n271:       this.assignment.pop()\n272:     }\n273:     const row = frame.rows[frame.index++]\n274:     dlx.coverRow(row, frame.col)\n275:     this.candidatesExplored++\n276:     this.assignment.push({ cell: row.cell, value: row.val })\n277:     frame.current = row\n278:     // Desse : si des colonnes restent, sélectionner la plus contrainte.\n279:     if (dlx.root.R !== dlx.root) {\n280:       const nextCol = dlx.selectColumn()\n281:       dlx.cover(nextCol)\n282:       this.stack.push({\n283:         col: nextCol,\n284:         rows: dlx.rowsInOrder(nextCol, this.order, this.rng),\n285:         index: 0,\n286:         current: null,\n287:       })\n288:     }\n289:   }\n290: \n291:   /** Abandonne un frame : restore sa ligne courante et sa colonne. */\n292:   private popFrame(frame: Frame): void {\n293:     const dlx = this.dlx\n294:     if (!dlx) {\n295:       return\n296:     }\n297:     if (frame.current) {\n298:       dlx.uncoverRow(frame.current, frame.col)\n299:       this.backtracks++\n300:       this.assignment.pop()\n301:     }\n302:     dlx.uncover(frame.col)\n303:   }\n304: \n305:   /** Restaure toute la pile (utilisé à la fin de la recherche). */\n306:   private restoreAll(): void {\n307:     while (this.stack.length > 0) {\n308:       const frame = this.stack.pop()\n309:       if (frame) {\n310:         this.popFrame(frame)\n311:       }\n312:     }\n313:   }\n314: }\n315: \n316: /**\n317:  * Frame de pile : une colonne couverte dont on itère les lignes (candidats).\n318:  * - `col` : la colonne (déjà couverte).\n319:  * - `rows` : snapshot des candidats de la colonne (dans l'ordre demandé).\n320:  * - `index` : indice de la prochaine ligne à essayer.\n321:  * - `current` : la ligne actuellement couverte (ou null).\n322:  */\n323: interface Frame {\n324:   col: DLXNode\n325:   rows: DLXNode[]\n326:   index: number\n327:   current: DLXNode | null\n328: }"
+              }
+            ],
+            "metadata": {
+              "truncated": false
+            }
+          },
+          "time": {
+            "created": 1797059204579,
+            "ran": 1797059205493,
+            "completed": 1797059205506
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_52j7iz4f",
+          "name": "read",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "path": "package.json"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Read file package.json, lines 1-40\n1: {\n2:   \"name\": \"sudoku-studio\",\n3:   \"private\": true,\n4:   \"version\": \"0.1.0\",\n5:   \"type\": \"module\",\n6:   \"scripts\": {\n7:     \"dev\": \"vite\",\n8:     \"build\": \"tsc -b && vite build\",\n9:     \"preview\": \"vite preview\",\n10:     \"test\": \"vitest run\",\n11:     \"test:watch\": \"vitest\",\n12:     \"lint\": \"eslint .\",\n13:     \"format\": \"prettier --write .\",\n14:     \"format:check\": \"prettier --check .\"\n15:   },\n16:   \"dependencies\": {\n17:     \"react\": \"^19.3.1\",\n18:     \"react-dom\": \"^19.3.1\"\n19:   },\n20:   \"devDependencies\": {\n21:     \"@eslint/js\": \"^9.39.5\",\n22:     \"@testing-library/react\": \"^16.3.3\",\n23:     \"@testing-library/user-event\": \"^14.6.15\",\n24:     \"@types/node\": \"^26.6.6\",\n25:     \"@types/react\": \"^19.3.0\",\n26:     \"@types/react-dom\": \"^19.3.0\",\n27:     \"@typescript-eslint/eslint-plugin\": \"^8.75.0\",\n28:     \"@typescript-eslint/parser\": \"^8.75.0\",\n29:     \"@vitejs/plugin-react\": \"^6.3.0\",\n30:     \"eslint\": \"^9.39.5\",\n31:     \"eslint-config-prettier\": \"^10.2.0\",\n32:     \"eslint-plugin-react\": \"^7.37.5\",\n33:     \"eslint-plugin-react-hooks\": \"^7.1.1\",\n34:     \"globals\": \"^17.15.0\",\n35:     \"jsdom\": \"^31.1.0\",\n36:     \"prettier\": \"^3.10.2\",\n37:     \"typescript\": \"^5.9.3\",\n38:     \"vitest\": \"^5.1.2\"\n39:   }\n40: }"
+              }
+            ],
+            "metadata": {
+              "truncated": false
+            }
+          },
+          "time": {
+            "created": 1797059205449,
+            "ran": 1797059205494,
+            "completed": 1797059205501
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "1c821db19b6c312f225a7fa23429d07bda53c153",
+        "end": "1c821db19b6c312f225a7fa23429d07bda53c153",
+        "files": []
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 2146,
+        "output": 106,
+        "reasoning": 0,
+        "cache": {
+          "read": 6211,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_269135996001W9bmkkjs2VIeGh",
+      "time": {
+        "created": 1797059205533,
+        "firstToken": 1797059214788,
+        "streamed": 1797059218004,
+        "completed": 1797059218020
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "qwen38-local:64k",
+        "providerID": "Ollama",
+        "variant": "medium"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "Let's take a look at the DLX module and the Sudoku module, as well as the existing tests, in order to understand the pattern.",
+          "native": {
+            "reasoningField": "reasoning"
+          },
+          "time": {
+            "created": 1797059214789,
+            "completed": 1797059217997
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_cayzs39h",
+          "name": "read",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "path": "src/engine/dlx.ts"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Read file src/engine/dlx.ts, lines 1-390\n1: import { regionOf } from './sudoku'\n2: \n3: /**\n4:  * Structure de données Dancing Links (algorithme X de Donald Knuth) et\n5:  * construction de la matrice Sudoku.\n6:  *\n7:  * Formulation standard du Sudoku en exact cover, avec **4N² colonnes** :\n8:  *\n9:  *   - colonnes [0, N²)                    : « cellule (r,c) est remplie »  (N² contraintes)\n10:  *   - colonnes [N², 2N²)                  : « la ligne r contient la valeur v » (N × N contraintes)\n11:  *   - colonnes [2N², 3N²)                 : « la colonne c contient la valeur v » (N × N contraintes)\n12:  *   - colonnes [3N², 4N²)                 : « la région k contient la valeur v » (N × N contraintes)\n13:  *\n14:  * Une ligne de la matrice = un candidat (cellule vide (r,c), valeur v). Elle\n15:  * contient 4 entrées, l'une dans chacune des colonnes :\n16:  *\n17:  *   - cellule  (r,c)\n18:  *   - ligne    r, valeur v\n19:  *   - colonne  c, valeur v\n20:  *   - région   k, valeur v\n21:  *\n22:  * Le problème d'exact cover exige que chaque colonne soit couverte exactement\n23:  * une fois : chaque cellule remplie une fois, et chaque ligne/colonne/région\n24:  * contient chaque valeur une fois.\n25:  *\n26:  * Les valeurs données sont pré-appliquées à la construction : les 4 colonnes\n27:  * associées à chaque valeur donnée sont couvertes, ce qui supprime de la\n28:  * matrice tous les candidats incompatibles avec les valeurs données.\n29:  *\n30:  * Nota : une grille valide ne contient au plus une donnée par (ligne, valeur),\n31:  * par (colonne, valeur) et par (région, valeur). Chaque colonne n'est donc\n32:  * couverte au plus une fois : aucun double `cover` (qui corromprait la\n33:  * structure).\n34:  */\n35: \n36: /** Ordre d'exploration des candidats d'une colonne. */\n37: export type DLXOrder = 'forward' | 'reverse' | 'random'\n38: \n39: /** Statistiques d'une exécution du solveur. */\n40: export interface SolverStats {\n41:   /** Temps réel de l'exécution, en millisecondes. */\n42:   timeMs: number\n43:   /** Nombre de candidats choisis et couverts (y compris ceux annulés par backtracking). */\n44:   candidatesExplored: number\n45:   /** Nombre de retours en arrière (uncover d'une ligne candidate couverte). */\n46:   backtracks: number\n47: }\n48: \n49: /** Options du solveur Dancing Links. */\n50: export interface DLXOptions {\n51:   /** Ordre des candidats. Défaut : 'forward'. */\n52:   order?: DLXOrder\n53:   /** Nombre de solutions à chercher. Défaut : 1. */\n54:   maxSolutions?: number\n55:   /** Consultée à chaque point de décision ; si true, la recherche s'arrête en 'cancelled'. */\n56:   cancel?: () => boolean\n57:   /**\n58:    * Générateur aléatoire pour l'ordre 'random' (défaut : Math.random).\n59:    * Utile pour des tests déterministes.\n60:    */\n61:   rng?: () => number\n62: }\n63: \n64: /** Résultat d'une exécution du solveur. */\n65: export interface DLXResult {\n66:   /** 'solved' si au moins une solution a été trouvée, 'no-solution' sinon, 'cancelled' si annulée. */\n67:   status: 'solved' | 'no-solution' | 'cancelled'\n68:   /**\n69:    * 1 à maxSolutions solutions, ou null si aucune.\n70:    *\n71:    * Représentation : tableau de tableaux. Chaque solution est un tableau plat\n72:    * `number[]` de longueur N² (0 = vide, sinon 1..N), cohérent avec le modèle\n73:    * de la tâche T02. (Choix documenté : grille plate, pas de tableau de\n74:    * tableaux N×N — les écrans convertiront.)\n75:    */\n76:   solutions: number[][] | null\n77:   stats: SolverStats\n78: }\n79: \n80: /**\n81:  * Nœud d'une liste circulaire double de la structure Dancing Links.\n82:  *\n83:  * - `L` / `R` : liste des entrées d'une ligne (ou liste des en-têtes de colonnes).\n84:  * - `U` / `D` : liste des lignes d'une colonne.\n85:  */\n86: export class DLXNode {\n87:   /** Pointeur vers l'élément précédent dans la liste L-R. */\n88:   L: DLXNode\n89:   /** Pointeur vers l'élément suivant dans la liste L-R. */\n90:   R: DLXNode\n91:   /** Pointeur vers la ligne précédente dans la liste U-D. */\n92:   U: DLXNode\n93:   /** Pointeur vers la ligne suivante dans la liste U-D. */\n94:   D: DLXNode\n95:   /** En-tête de la colonne à laquelle ce nœud appartient. */\n96:   col: DLXNode\n97:   /**\n98:    * Pour un en-tête de colonne : index de la colonne (0..4N²-1).\n99:    * Pour un nœud de ligne : valeur du Sudoku associée (1..N).\n100:    */\n101:   val: number\n102:   /**\n103:    * Pour un nœud de ligne : index de la cellule (0..N²-1).\n104:    * Pour un en-tête de colonne : -1.\n105:    */\n106:   cell: number\n107:   /** Pour un en-tête de colonne : nombre de lignes restantes dans la colonne. */\n108:   size: number\n109:   /** Pour un en-tête de colonne : marque la colonne comme couverte. */\n110:   covered?: boolean\n111: \n112:   constructor(col: DLXNode, val: number, cell: number) {\n113:     this.col = col\n114:     this.val = val\n115:     this.cell = cell\n116:     this.L = col\n117:     this.R = col\n118:     this.U = col\n119:     this.D = col\n120:     this.size = 0\n121:   }\n122: }\n123: \n124: /**\n125:  * Structure Dancing Links : en-tête racine, liste circulaire des en-têtes de\n126:  * colonnes, et opérations cover/uncover réversibles (implémentation de Knuth).\n127:  */\n128: export class DLX {\n129:   /** En-tête racine : liste circulaire des en-têtes de colonnes. */\n130:   readonly root: DLXNode\n131:   /** En-têtes de colonnes, dans l'ordre d'indexation. */\n132:   readonly columns: DLXNode[]\n133:   /** Taille du Sudoku N (utilisée pour calculer les indices de colonnes). */\n134:   readonly size: number\n135: \n136:   constructor(numColumns: number, size: number) {\n137:     const root = new DLXNode(undefined as unknown as DLXNode, 0, -1)\n138:     root.L = root\n139:     root.R = root\n140:     root.U = root\n141:     root.D = root\n142:     root.col = root\n143:     this.root = root\n144:     this.columns = []\n145:     this.size = size\n146:     for (let i = 0; i < numColumns; i++) {\n147:       const header = new DLXNode(root, i, -1)\n148:       // En-tête de colonne : U/D auto-référents (colonne vide → la liste\n149:       // verticale pointe sur elle-même). L/R s'insèrent dans la liste circulaire\n150:       // des colonnes portée par root.\n151:       header.U = header\n152:       header.D = header\n153:       header.L = root.L\n154:       header.R = root\n155:       root.L.R = header\n156:       root.L = header\n157:       this.columns.push(header)\n158:     }\n159:   }\n160: \n161:   /** Index de la colonne « cellule (r,c) ». */\n162:   static cellCol(r: number, c: number, size: number): number {\n163:     return r * size + c\n164:   }\n165: \n166:   /** Index de la colonne « la ligne r contient la valeur v » (v en 1..N). */\n167:   static rowValCol(r: number, v: number, size: number): number {\n168:     return size * size + r * size + (v - 1)\n169:   }\n170: \n171:   /** Index de la colonne « la colonne c contient la valeur v » (v en 1..N). */\n172:   static colValCol(c: number, v: number, size: number): number {\n173:     return 2 * size * size + c * size + (v - 1)\n174:   }\n175: \n176:   /** Index de la colonne « la région k contient la valeur v » (v en 1..N). */\n177:   static regionValCol(k: number, v: number, size: number): number {\n178:     return 3 * size * size + k * size + (v - 1)\n179:   }\n180: \n181:   /**\n182:    * Ajoute une ligne (candidat) pour la cellule (r, c) et la valeur `value` :\n183:    * un nœud dans chacune des 4 colonnes associées à ce candidat.\n184:    *\n185:    * @returns Le premier nœud de la ligne (pour itérer la ligne via L/R).\n186:    */\n187:   addRow(r: number, c: number, value: number, size: number): DLXNode {\n188:     const region = regionOf(r, c, size)\n189:     const cols = [\n190:       this.columns[DLX.cellCol(r, c, size)],\n191:       this.columns[DLX.rowValCol(r, value, size)],\n192:       this.columns[DLX.colValCol(c, value, size)],\n193:       this.columns[DLX.regionValCol(region, value, size)],\n194:     ]\n195:     const nodes = cols.map((col) => {\n196:       const node = new DLXNode(col, value, r * size + c)\n197:       // Insère le nœud en tête de la liste U-D de la colonne.\n198:       node.U = col.U\n199:       node.D = col\n200:       col.U.D = node\n201:       col.U = node\n202:       col.size++\n203:       return node\n204:     })\n205:     // Relie les nœuds en cycle L/R (ordre : cellule, ligne, colonne, région).\n206:     for (let i = 0; i < nodes.length; i++) {\n207:       nodes[i].L = nodes[(i + nodes.length - 1) % nodes.length]\n208:       nodes[i].R = nodes[(i + 1) % nodes.length]\n209:     }\n210:     return nodes[0]\n211:   }\n212: \n213:   /**\n214:    * Construit la matrice d'un Sudoku de taille N à partir d'une grille\n215:    * (tableau plat N², 0 = vide).\n216:    *\n217:    * - Une ligne par candidat (cellule vide, valeur).\n218:    * - Les valeurs données sont pré-appliquées : les 4 colonnes associées à\n219:    *   chaque valeur donnée sont couvertes, supprimant les candidats\n220:    *   incompatibles.\n221:    *\n222:    * @throws {TypeError} si `size` n'est pas une taille de Sudoku valide.\n223:    */\n224:   static buildSudoku(grid: number[], size: number): DLX {\n225:     const dlx = new DLX(4 * size * size, size)\n226:     for (let r = 0; r < size; r++) {\n227:       for (let c = 0; c < size; c++) {\n228:         if (grid[r * size + c] !== 0) {\n229:           continue\n230:         }\n231:         for (let value = 1; value <= size; value++) {\n232:           dlx.addRow(r, c, value, size)\n233:         }\n234:       }\n235:     }\n236:     // Pré-application des valeurs données : on couvre les 4 colonnes de\n237:     // chacune. Les candidats incompatibles sont alors supprimés de la matrice.\n238:     for (let r = 0; r < size; r++) {\n239:       for (let c = 0; c < size; c++) {\n240:         const value = grid[r * size + c]\n241:         if (value === 0) {\n242:           continue\n243:         }\n244:         const region = regionOf(r, c, size)\n245:         dlx.cover(dlx.columns[DLX.cellCol(r, c, size)]) // cellule\n246:         dlx.cover(dlx.columns[DLX.rowValCol(r, value, size)]) // ligne, valeur\n247:         dlx.cover(dlx.columns[DLX.colValCol(c, value, size)]) // colonne, valeur\n248:         dlx.cover(dlx.columns[DLX.regionValCol(region, value, size)]) // région, valeur\n249:       }\n250:     }\n251:     return dlx\n252:   }\n253: \n254:   /**\n255:    * Recouvre la colonne `col` (algorithme X) : retire la colonne de la liste\n256:    * des colonnes et retire de leurs colonnes respectives toutes les lignes qui\n257:    * s'y rattachent. L'opération est réversible par `uncover`.\n258:    *\n259:    * @throws {Error} si la colonne est déjà couverte (double cover).\n260:    */\n261:   cover(col: DLXNode): void {\n262:     // Garde-fou : un double cover corromprait la structure et ferait boucler\n263:     // indéfiniment la recherche ; on échoue rapidement à la place.\n264:     if (col.covered) {\n265:       throw new Error(\"cover : tentative de double cover d'une colonne\")\n266:     }\n267:     col.covered = true\n268:     col.R.L = col.L\n269:     col.L.R = col.R\n270:     let r = col.D\n271:     while (r !== col) {\n272:       let c = r.R\n273:       while (c !== r) {\n274:         c.U.D = c.D\n275:         c.D.U = c.U\n276:         c.col.size--\n277:         c = c.R\n278:       }\n279:       r = r.D\n280:     }\n281:   }\n282: \n283:   /**\n284:    * Restore la colonne `col` : inverse exactement de `cover` (les lignes et\n285:    * les entrées supprimées sont re-rattachées).\n286:    */\n287:   uncover(col: DLXNode): void {\n288:     col.covered = false\n289:     col.R.L = col\n290:     col.L.R = col\n291:     let r = col.U\n292:     while (r !== col) {\n293:       let c = r.L\n294:       while (c !== r) {\n295:         c.col.size++\n296:         c.D.U = c\n297:         c.U.D = c\n298:         c = c.L\n299:       }\n300:       r = r.U\n301:     }\n302:   }\n303: \n304:   /**\n305:    * Choisit un candidat : recouvre les colonnes d'une ligne.\n306:    *\n307:    * La colonne d'où la ligne a été sélectionnée est déjà couverte par le\n308:    * solveur ; `skipCol` permet de l'exclure pour éviter un double cover\n309:    * (qui corromprait la structure et les compteurs de taille).\n310:    */\n311:   coverRow(row: DLXNode, skipCol?: DLXNode): void {\n312:     let c = row.R\n313:     while (c !== row) {\n314:       if (c.col !== skipCol) {\n315:         this.cover(c.col)\n316:       }\n317:       c = c.R\n318:     }\n319:   }\n320: \n321:   /**\n322:    * Restaure les colonnes d'une ligne (inverse de `coverRow`), avec la même\n323:    * exclusion de `skipCol`.\n324:    */\n325:   uncoverRow(row: DLXNode, skipCol?: DLXNode): void {\n326:     let c = row.L\n327:     while (c !== row) {\n328:       if (c.col !== skipCol) {\n329:         this.uncover(c.col)\n330:       }\n331:       c = c.L\n332:     }\n333:   }\n334: \n335:   /**\n336:    * Sélectionne la colonne non couverte avec le plus petit nombre de lignes\n337:    * restantes (heuristique minimum remaining values). En cas d'égalité, la\n338:    * première de la liste des colonnes est retenue (deterministe).\n339:    *\n340:    * @throws {Error} si toutes les colonnes sont couvertes.\n341:    */\n342:   selectColumn(): DLXNode {\n343:     let best: DLXNode | null = null\n344:     let bestSize = Infinity\n345:     for (let c = this.root.R; c !== this.root; c = c.R) {\n346:       if (c.size < bestSize) {\n347:         bestSize = c.size\n348:         best = c\n349:       }\n350:     }\n351:     if (best === null) {\n352:       throw new Error('selectColumn : toutes les colonnes sont couvertes')\n353:     }\n354:     return best\n355:   }\n356: \n357:   /**\n358:    * Retourne les lignes d'une colonne dans l'ordre demandé :\n359:    *\n360:    * - 'forward' : ordre naturel (ordre de construction)\n361:    * - 'reverse' : ordre inverse\n362:    * - 'random' : permutation aléatoire des lignes disponibles (via `rng`)\n363:    */\n364:   rowsInOrder(col: DLXNode, order: DLXOrder, rng: () => number): DLXNode[] {\n365:     const rows: DLXNode[] = []\n366:     if (order === 'reverse') {\n367:       for (let r = col.U; r !== col; r = r.U) {\n368:         rows.push(r)\n369:       }\n370:     } else {\n371:       for (let r = col.D; r !== col; r = r.D) {\n372:         rows.push(r)\n373:       }\n374:       if (order === 'random') {\n375:         shuffle(rows, rng)\n376:       }\n377:     }\n378:     return rows\n379:   }\n380: }\n381: \n382: /** Permutation de Fisher-Yates avec un générateur aléatoire fourni. */\n383: function shuffle<T>(arr: T[], rng: () => number): void {\n384:   for (let i = arr.length - 1; i > 0; i--) {\n385:     const j = Math.floor(rng() * (i + 1))\n386:     const tmp = arr[i]\n387:     arr[i] = arr[j]\n388:     arr[j] = tmp\n389:   }\n390: }"
+              }
+            ],
+            "metadata": {
+              "truncated": false
+            }
+          },
+          "time": {
+            "created": 1797059216933,
+            "ran": 1797059218000,
+            "completed": 1797059218012
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_qibmj2c6",
+          "name": "read",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "path": "src/engine/sudoku.ts"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Read file src/engine/sudoku.ts, lines 1-151\n1: import { regionSize } from './sizes';\n2: \n3: /**\n4:  * Modèle d'une grille de Sudoku et validation de base.\n5:  *\n6:  * Représentation interne : tableau plat `number[]` de longueur N².\n7:  * `0` = cellule vide, sinon une valeur dans `1..N`.\n8:  *\n9:  * Toutes les fonctions sont génériques pour N ∈ {4, 9, 16, 25}.\n10:  */\n11: \n12: /**\n13:  * Retourne l'index (0..N-1) de la région contenant la cellule (r, c).\n14:  *\n15:  * La région d'index k couvre les lignes [floor(k/R)·R, floor(k/R)·R + R)\n16:  * et les colonnes [floor(k % R)·R, floor(k % R)·R + R).\n17:  */\n18: export function regionOf(r: number, c: number, size: number): number {\n19:   const R = regionSize(size);\n20:   return Math.floor(r / R) * R + Math.floor(c / R);\n21: }\n22: \n23: /**\n24:  * Retourne les indices (0..N²-1) des cellules de la région `region`,\n25:  * dans l'ordre des lignes puis des colonnes.\n26:  */\n27: export function cellsInRegion(region: number, size: number): number[] {\n28:   const R = regionSize(size);\n29:   const regionRow = Math.floor(region / R);\n30:   const regionCol = region % R;\n31:   const cells: number[] = [];\n32:   for (let dr = 0; dr < R; dr++) {\n33:     for (let dc = 0; dc < R; dc++) {\n34:       cells.push((regionRow * R + dr) * size + (regionCol * R + dc));\n35:     }\n36:   }\n37:   return cells;\n38: }\n39: \n40: /**\n41:  * Retourne les indices (0..N²-1) des cellules de la ligne `r`.\n42:  */\n43: export function cellsInRow(r: number, size: number): number[] {\n44:   const cells: number[] = [];\n45:   for (let c = 0; c < size; c++) {\n46:     cells.push(r * size + c);\n47:   }\n48:   return cells;\n49: }\n50: \n51: /**\n52:  * Retourne les indices (0..N²-1) des cellules de la colonne `c`.\n53:  */\n54: export function cellsInCol(c: number, size: number): number[] {\n55:   const cells: number[] = [];\n56:   for (let r = 0; r < size; r++) {\n57:     cells.push(r * size + c);\n58:   }\n59:   return cells;\n60: }\n61: \n62: /**\n63:  * Détecte un doublon de valeurs non nulles dans les cellules indiquées.\n64:  *\n65:  * Les valeurs hors domaine (0..N) sont ignorées : leur détection est le rôle\n66:  * de `isValidGrid`.\n67:  */\n68: function hasDuplicateIn(cells: number[], grid: number[], size: number): boolean {\n69:   const seen = new Uint8Array(size + 1);\n70:   for (const index of cells) {\n71:     const value = grid[index];\n72:     if (value === 0 || value > size) {\n73:       continue;\n74:     }\n75:     if (seen[value] === 1) {\n76:       return true;\n77:     }\n78:     seen[value] = 1;\n79:   }\n80:   return false;\n81: }\n82: \n83: /**\n84:  * Retourne true si une ligne, une colonne ou une région contient un doublon\n85:  * de valeurs non nulles.\n86:  */\n87: export function hasConflicts(grid: number[], size: number): boolean {\n88:   if (grid.length !== size * size) {\n89:     return true;\n90:   }\n91:   for (let r = 0; r < size; r++) {\n92:     if (hasDuplicateIn(cellsInRow(r, size), grid, size)) {\n93:       return true;\n94:     }\n95:   }\n96:   for (let c = 0; c < size; c++) {\n97:     if (hasDuplicateIn(cellsInCol(c, size), grid, size)) {\n98:       return true;\n99:     }\n100:   }\n101:   for (let region = 0; region < size; region++) {\n102:     if (hasDuplicateIn(cellsInRegion(region, size), grid, size)) {\n103:       return true;\n104:     }\n105:   }\n106:   return false;\n107: }\n108: \n109: /**\n110:  * Retourne true si la grille est valide : longueur N², toutes les valeurs dans\n111:  * 0..N et aucun conflit (doublon) dans les lignes, colonnes et régions.\n112:  */\n113: export function isValidGrid(grid: number[], size: number): boolean {\n114:   if (grid.length !== size * size) {\n115:     return false;\n116:   }\n117:   for (const value of grid) {\n118:     if (!Number.isInteger(value) || value < 0 || value > size) {\n119:       return false;\n120:     }\n121:   }\n122:   return !hasConflicts(grid, size);\n123: }\n124: \n125: /**\n126:  * Retourne les valeurs encore possibles dans la cellule (r, c) : aucune valeur\n127:  * ne peut apparaître deux fois dans la ligne, la colonne ou la région.\n128:  * Résultat trié par ordre croissant.\n129:  */\n130: export function candidatesAt(r: number, c: number, grid: number[], size: number): number[] {\n131:   const forbidden = new Uint8Array(size + 1);\n132:   const mark = (cells: number[]) => {\n133:     for (const index of cells) {\n134:       const value = grid[index];\n135:       if (value > 0 && value <= size) {\n136:         forbidden[value] = 1;\n137:       }\n138:     }\n139:   };\n140:   mark(cellsInRow(r, size));\n141:   mark(cellsInCol(c, size));\n142:   mark(cellsInRegion(regionOf(r, c, size), size));\n143: \n144:   const candidates: number[] = [];\n145:   for (let value = 1; value <= size; value++) {\n146:     if (forbidden[value] === 0) {\n147:       candidates.push(value);\n148:     }\n149:   }\n150:   return candidates;\n151: }"
+              }
+            ],
+            "metadata": {
+              "truncated": false
+            }
+          },
+          "time": {
+            "created": 1797059217959,
+            "ran": 1797059218003,
+            "completed": 1797059218010
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "1c821db19b6c312f225a7fa23429d07bda53c153",
+        "end": "1c821db19b6c312f225a7fa23429d07bda53c153",
+        "files": []
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 6541,
+        "output": 88,
+        "reasoning": 0,
+        "cache": {
+          "read": 8462,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_269138a71001eqxjG3kjE9mI2u",
+      "time": {
+        "created": 1797059218038,
+        "firstToken": 1797059230676,
+        "streamed": 1797059236189,
+        "completed": 1797059236287
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "qwen38-local:64k",
+        "providerID": "Ollama",
+        "variant": "medium"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "Now, let's look at the existing tests to understand the patterns, especially the tests for solverIterative, and check the git log for context.",
+          "native": {
+            "reasoningField": "reasoning"
+          },
+          "time": {
+            "created": 1797059230678,
+            "completed": 1797059236182
+          }
+        },
+        {
+          "type": "text",
+          "text": "Now let me look at the existing tests to understand the testing patterns:"
+        },
+        {
+          "type": "tool",
+          "id": "call_8jj23e1w",
+          "name": "glob",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "pattern": "src/**/*.test.ts"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "/home/kerestes/Sudoku_Solver_Harpia/src/engine/solverParallel.test.ts\n/home/kerestes/Sudoku_Solver_Harpia/src/engine/parse.test.ts\n/home/kerestes/Sudoku_Solver_Harpia/src/engine/sudoku.test.ts\n/home/kerestes/Sudoku_Solver_Harpia/src/engine/dlx.test.ts\n/home/kerestes/Sudoku_Solver_Harpia/src/engine/solverIterative.test.ts\n/home/kerestes/Sudoku_Solver_Harpia/src/engine/solverRecursive.test.ts"
+              }
+            ],
+            "metadata": {
+              "count": 6,
+              "truncated": false
+            }
+          },
+          "time": {
+            "created": 1797059233633,
+            "ran": 1797059236185,
+            "completed": 1797059236235
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_xx84eymk",
+          "name": "shell",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "command": "git -C /home/kerestes/Sudoku_Solver_Harpia log --oneline -10 && git -C /home/kerestes/Sudoku_Solver_Harpia status"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "4245596 T04: Dancing Links parallèle non récursif\nca1827e T03: Dancing Links cœur (récursif + non récursif)\n8b4c303 T02: modèle Sudoku et validation\n41b8fa2 T01: squelette du projet\n609a4e5 Plan de développement : décomposition en 11 tâches\nOn branch task_based_prompt\nnothing to commit, working tree clean\n"
+              }
+            ],
+            "metadata": {
+              "status": "completed",
+              "truncated": false,
+              "exit": 0
+            }
+          },
+          "time": {
+            "created": 1797059236141,
+            "ran": 1797059236187,
+            "completed": 1797059236277
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "1c821db19b6c312f225a7fa23429d07bda53c153",
+        "end": "1c821db19b6c312f225a7fa23429d07bda53c153",
+        "files": []
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 7400,
+        "output": 141,
+        "reasoning": 0,
+        "cache": {
+          "read": 15090,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_26913d1cb00174gxkKAJ0hmRrL",
+      "time": {
+        "created": 1797059236304,
+        "firstToken": 1797059237014,
+        "streamed": 1797059239465,
+        "completed": 1797059239478
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "qwen38-local:64k",
+        "providerID": "Ollama",
+        "variant": "medium"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "To understand the testing patterns, let's take a look at solverIterative.test.ts, particularly the parts related to maxSolutions and cancellation.",
+          "native": {
+            "reasoningField": "reasoning"
+          },
+          "time": {
+            "created": 1797059237016,
+            "completed": 1797059239461
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_q6k46bdy",
+          "name": "read",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "path": "src/engine/solverIterative.test.ts"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Read file src/engine/solverIterative.test.ts, lines 1-216\n1: import { describe, expect, it } from 'vitest'\n2: import { solveSudokuIterative } from './solverIterative'\n3: import { solveSudokuRecursive } from './solverRecursive'\n4: import { isValidGrid } from './sudoku'\n5: import { regionSize } from './sizes'\n6: \n7: /** Grille 4×4 valide (solution unique). */\n8: const VALID_4x4 = [1, 2, 3, 4, 3, 4, 1, 2, 2, 3, 4, 1, 4, 1, 2, 3]\n9: \n10: /** Grille 9×9 à solution unique (voir tasks/03-dancing-links-core.md). */\n11: const GRID_9x9 = [\n12:   1, 2, 3, 4, 5, 6, 7, 8, 9, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 5, 6, 0, 0, 0, 0, 0, 0,\n13:   0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 3, 4, 0, 0, 0, 2, 3, 4, 5, 6, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,\n14:   0, 0, 0, 3, 4, 5, 0, 0, 2, 3, 4, 5, 6, 7, 8,\n15: ]\n16: \n17: /** Solution connue (unique) de GRID_9x9. */\n18: const SOLUTION_9x9 = [\n19:   1, 2, 3, 4, 5, 6, 7, 8, 9, 4, 5, 6, 7, 8, 9, 1, 2, 3, 7, 8, 9, 1, 2, 3, 4, 5, 6, 2, 3, 4, 5, 6, 7,\n20:   8, 9, 1, 5, 6, 7, 8, 9, 1, 2, 3, 4, 8, 9, 1, 2, 3, 4, 5, 6, 7, 3, 4, 5, 6, 7, 8, 9, 1, 2, 6, 7, 8,\n21:   9, 1, 2, 3, 4, 5, 9, 1, 2, 3, 4, 5, 6, 7, 8,\n22: ]\n23: \n24: /** Grille 4×4 sans solution (pas de conflit immédiat). */\n25: const NO_SOLUTION_4x4 = [1, 2, 3, 0, 3, 4, 1, 0, 4, 1, 2, 0, 2, 3, 0, 4]\n26: \n27: /** Grille 4×4 à solutions multiples. */\n28: const MULTI_4x4 = [1, 2, 3, 4, 3, 4, 1, 2, 0, 0, 0, 0, 0, 0, 0, 0]\n29: \n30: /**\n31:  * Grille complète générée par le motif v(r,c) = (c + R*(r mod R) + (r div R)) mod N + 1.\n32:  */\n33: function fullGrid(size: number): number[] {\n34:   const R = regionSize(size)\n35:   const grid: number[] = []\n36:   for (let r = 0; r < size; r++) {\n37:     for (let c = 0; c < size; c++) {\n38:       grid.push(((c + R * (r % R) + Math.floor(r / R)) % size) + 1)\n39:     }\n40:   }\n41:   return grid\n42: }\n43: \n44: /** Représentation compacte d'une liste de solutions, pour comparaison. */\n45: function solutionsKey(solutions: number[][] | null): string {\n46:   if (!solutions) {\n47:     return 'null'\n48:   }\n49:   return solutions.map((s) => s.join('')).join('|')\n50: }\n51: \n52: describe('solveSudokuIterative', () => {\n53:   it('résout une grille 4×4 à solution unique', () => {\n54:     const r = solveSudokuIterative(VALID_4x4, 4)\n55:     expect(r.status).toBe('solved')\n56:     expect(r.solutions?.[0]).toEqual(VALID_4x4)\n57:     expect(isValidGrid(r.solutions![0], 4)).toBe(true)\n58:   })\n59: \n60:   it('4×4 avec (2,2) supprimé : solution unique, (2,2) forcé à 4', () => {\n61:     const grid = [...VALID_4x4]\n62:     grid[10] = 0 // (2,2)\n63:     const r = solveSudokuIterative(grid, 4)\n64:     expect(r.status).toBe('solved')\n65:     expect(r.solutions?.[0]?.[10]).toBe(4)\n66:     expect(r.solutions?.[0]).toEqual(VALID_4x4)\n67:   })\n68: \n69:   it('résout la grille 9×9 et correspond à la solution connue', () => {\n70:     const r = solveSudokuIterative(GRID_9x9, 9)\n71:     expect(r.status).toBe('solved')\n72:     expect(r.solutions?.[0]).toEqual(SOLUTION_9x9)\n73:     expect(isValidGrid(r.solutions![0], 9)).toBe(true)\n74:   })\n75: \n76:   it('résout 16×16 et 25×25 (grille quasi complète) en respectant les valeurs données', () => {\n77:     for (const size of [16, 25] as const) {\n78:       const grid = fullGrid(size)\n79:       grid[0] = 0\n80:       grid[size * 3 + 3] = 0\n81:       grid[size * (size - 1) + (size - 1)] = 0\n82:       const r = solveSudokuIterative(grid, size)\n83:       expect(r.status).toBe('solved')\n84:       expect(isValidGrid(r.solutions![0], size)).toBe(true)\n85:       expect(grid.every((v, i) => v === 0 || r.solutions![0][i] === v)).toBe(true)\n86:     }\n87:   })\n88: \n89:   it('grille sans solution (4×4) → no-solution', () => {\n90:     const r = solveSudokuIterative(NO_SOLUTION_4x4, 4)\n91:     expect(r.status).toBe('no-solution')\n92:     expect(r.solutions).toBe(null)\n93:   })\n94: \n95:   it('grille à solutions multiples : maxSolutions=2 → 2 solutions distinctes et valides', () => {\n96:     const r = solveSudokuIterative(MULTI_4x4, 4, { maxSolutions: 2 })\n97:     expect(r.status).toBe('solved')\n98:     expect(r.solutions?.length).toBe(2)\n99:     expect(r.solutions![0].join('')).not.toBe(r.solutions![1].join(''))\n100:     expect(isValidGrid(r.solutions![0], 4)).toBe(true)\n101:     expect(isValidGrid(r.solutions![1], 4)).toBe(true)\n102:   })\n103: \n104:   it('poursuit la recherche après la première solution (maxSolutions=10 → toutes les solutions)', () => {\n105:     const r = solveSudokuIterative(MULTI_4x4, 4, { maxSolutions: 10 })\n106:     expect(r.status).toBe('solved')\n107:     // 4 solutions distinctes au total pour cette grille.\n108:     expect(r.solutions?.length).toBe(4)\n109:     const keys = new Set(r.solutions?.map((s) => s.join('')))\n110:     expect(keys.size).toBe(4)\n111:   })\n112: \n113:   it('annulation coopérative (25×25 partiellement remplie) → cancelled', () => {\n114:     const grid = fullGrid(25)\n115:     for (let r = 0; r < 25; r++) {\n116:       for (let c = 0; c < 25; c++) {\n117:         if ((r + c) % 2 === 0) {\n118:           grid[r * 25 + c] = 0\n119:         }\n120:       }\n121:     }\n122:     let steps = 0\n123:     const cancel = () => {\n124:       steps++\n125:       return steps > 10\n126:     }\n127:     const r = solveSudokuIterative(grid, 25, { cancel })\n128:     expect(r.status).toBe('cancelled')\n129:     expect(r.solutions).toBe(null)\n130:   })\n131: \n132:   it('statistiques cohérentes : candidatesExplored > 0 si solution, backtracks ≥ 0', () => {\n133:     const r = solveSudokuIterative(GRID_9x9, 9)\n134:     expect(r.stats.candidatesExplored).toBeGreaterThan(0)\n135:     expect(r.stats.backtracks).toBeGreaterThanOrEqual(0)\n136:     expect(r.stats.timeMs).toBeGreaterThanOrEqual(0)\n137:   })\n138: \n139:   it('grille invalide (conflit / longueur / hors domaine) → no-solution', () => {\n140:     const grid = [...VALID_4x4]\n141:     grid[1] = 1\n142:     expect(solveSudokuIterative(grid, 4).status).toBe('no-solution')\n143:     expect(solveSudokuIterative([1, 2, 3], 4).status).toBe('no-solution')\n144:     grid[0] = 9\n145:     expect(solveSudokuIterative(grid, 4).status).toBe('no-solution')\n146:   })\n147: \n148:   it('ordre reverse et random résolvent la grille 9×9', () => {\n149:     const r = solveSudokuIterative(GRID_9x9, 9, { order: 'reverse' })\n150:     expect(r.status).toBe('solved')\n151:     expect(r.solutions?.[0]).toEqual(SOLUTION_9x9)\n152:     const r2 = solveSudokuIterative(GRID_9x9, 9, { order: 'random', rng: () => 0.5 })\n153:     expect(r2.status).toBe('solved')\n154:     expect(isValidGrid(r2.solutions![0], 9)).toBe(true)\n155:   })\n156: \n157:   it('résout 25×25 dans un délai raisonnable', () => {\n158:     const grid = fullGrid(25)\n159:     for (let r = 0; r < 25; r++) {\n160:       for (let c = 0; c < 25; c++) {\n161:         if ((r + c) % 3 === 0) {\n162:           grid[r * 25 + c] = 0\n163:         }\n164:       }\n165:     }\n166:     const r = solveSudokuIterative(grid, 25)\n167:     expect(r.status).toBe('solved')\n168:     expect(r.stats.timeMs).toBeLessThan(5000)\n169:   })\n170: })\n171: \n172: describe('récursif vs non récursif', () => {\n173:   it('mêmes solutions sur les mêmes grilles, même ordre (forward)', () => {\n174:     const grids: Array<[number[], number]> = [\n175:       [VALID_4x4, 4],\n176:       [GRID_9x9, 9],\n177:       [NO_SOLUTION_4x4, 4],\n178:       [MULTI_4x4, 4],\n179:     ]\n180:     for (const [grid, size] of grids) {\n181:       const r = solveSudokuRecursive(grid, size, { maxSolutions: 3 })\n182:       const i = solveSudokuIterative(grid, size, { maxSolutions: 3 })\n183:       expect(r.status).toBe(i.status)\n184:       expect(solutionsKey(r.solutions)).toBe(solutionsKey(i.solutions))\n185:     }\n186:   })\n187: \n188:   it('mêmes solutions pour l’ordre reverse', () => {\n189:     const r = solveSudokuRecursive(MULTI_4x4, 4, { order: 'reverse', maxSolutions: 5 })\n190:     const i = solveSudokuIterative(MULTI_4x4, 4, { order: 'reverse', maxSolutions: 5 })\n191:     expect(r.status).toBe(i.status)\n192:     expect(solutionsKey(r.solutions)).toBe(solutionsKey(i.solutions))\n193:   })\n194: \n195:   it('mêmes solutions pour l’ordre random (rng fixe)', () => {\n196:     const r = solveSudokuRecursive(MULTI_4x4, 4, {\n197:       order: 'random',\n198:       rng: () => 0.5,\n199:       maxSolutions: 5,\n200:     })\n201:     const i = solveSudokuIterative(MULTI_4x4, 4, {\n202:       order: 'random',\n203:       rng: () => 0.5,\n204:       maxSolutions: 5,\n205:     })\n206:     expect(r.status).toBe(i.status)\n207:     expect(solutionsKey(r.solutions)).toBe(solutionsKey(i.solutions))\n208:   })\n209: \n210:   it('statistiques cohérentes entre les deux variantes (9×9)', () => {\n211:     const r = solveSudokuRecursive(GRID_9x9, 9)\n212:     const i = solveSudokuIterative(GRID_9x9, 9)\n213:     expect(r.stats.candidatesExplored).toBe(i.stats.candidatesExplored)\n214:     expect(r.stats.backtracks).toBe(i.stats.backtracks)\n215:   })\n216: })"
+              }
+            ],
+            "metadata": {
+              "truncated": false
+            }
+          },
+          "time": {
+            "created": 1797059239419,
+            "ran": 1797059239463,
+            "completed": 1797059239468
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "1c821db19b6c312f225a7fa23429d07bda53c153",
+        "end": "1c821db19b6c312f225a7fa23429d07bda53c153",
+        "files": []
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 240,
+        "output": 63,
+        "reasoning": 0,
+        "cache": {
+          "read": 22630,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_26913de44001s05LnC2nbxiFwk",
+      "time": {
+        "created": 1797059239497,
+        "firstToken": 1797059245776,
+        "streamed": 1797059405814,
+        "completed": 1797059405840
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "qwen38-local:64k",
+        "providerID": "Ollama",
+        "variant": "medium"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "OK, now I understand the structure. Let me plan the implementation of `src/engine/uniqueness.ts`:\n\n```ts\nimport type { DLXOptions } from './dlx'\nimport { solveSudokuIterative } from './solverIterative'\nimport { hasConflicts, isValidGrid } from './sudoku'\n\nexport type UniquenessResult = 'invalid' | 'no-solution' | 'unique' | 'multiple' | 'cancelled'\n\nexport interface UniquenessStats {\n  timeMs: number\n  candidatesExplored: number\n  backtracks: number\n}\n\nexport interface UniquenessOutcome {\n  result: UniquenessResult\n  solutions: number[][] | null\n  differences: number[] | null\n  stats: UniquenessStats\n}\n\nexport function checkUniqueness(grid: number[], size: number, opts?: DLXOptions): UniquenessOutcome {\n  // Step 1: Validate the given values.\n  if (hasConflicts(grid, size)) {\n    return {\n      result: 'invalid',\n      solutions: null,\n      differences: null,\n      stats: { timeMs: 0, candidatesExplored: 0, backtracks: 0 },\n    }\n  }\n  ...\n}\n```\n\nWait — should the \"invalid\" result only be when there's a conflict, or also when the grid length is wrong, or when values are out of range? The task says \"Étape 1 — Valider les valeurs données avec `hasConflicts(grid, size)`: si conflit → résultat invalide (pas de recherche).\" And `hasConflicts` also returns true if the length is wrong. But for out-of-range values, `hasConflicts` ignores them (values > size are skipped). `isValidGrid` checks for out-of-range. Hmm.\n\nThe task says to use `hasConflicts(grid, size)` for step 1. So I'll strictly follow the task's requirement: if `hasConflicts(grid, size)` → invalid. But what about out-of-range values like 9 in a 4x4? `hasConflicts` would ignore that, and then the DLX search — `buildSudoku` would treat value 9 as... Actually, in buildSudoku, for a given value 9 in a 4x4, it would cover `rowValCol(r, 9, 4)` → column index 16 + r*4 + 8, which is a valid column index (16..159). Hmm, but then the value would be outside the domain. Actually, `solveSudokuIterative` first checks `isValidGrid`, and returns 'no-solution' if invalid. So out-of-range values → 'no-solution' result. Is that OK? The task only specifies 4 results + cancelled. The spec says step 1 uses hasConflicts; the invalid case is \"les valeurs initiales contiennent des contradictions\". Out-of-range values are... strictly speaking not a contradiction. The task says to use hasConflicts for step 1. Let me stick with the spec: step 1 = hasConflicts → invalid; otherwise solve with the iterative solver, which handles invalid grids (bad length, out-of-range values) as no-solution.\n\nHmm, but wait: should I also use isValidGrid for step 1 to mark out-of-range values as \"invalid\"? The spec explicitly says: \"Étape 1 — Valider les valeurs données avec `hasConflicts(grid, size)`: si conflit → résultat **invalide** (pas de recherche).\" So I'll follow it exactly. The solver handles the rest.\n\nNext, about the search: the task says to use `solveSudokuIterative` with `maxSolutions: 2`. But there's a subtle point: \"La recherche doit s'arrêter dès qu'une deuxième solution distincte est trouvée.\" The solver's maxSolutions: 2 does exactly that.\n\nBut wait — a subtle point about the timing: \"Le temps `timeMs` couvre toute la recherche (étapes 2 et 3).\" The solver measures time internally with performance.now from when `solveSudokuIterative` is called. So the stats.timeMs returned from the solver call covers the whole search (both the first solution and the second), since it's a single call with maxSolutions: 2.\n\nSo the implementation is simple:\n\n```ts\nexport function checkUniqueness(grid: number[], size: number, opts?: DLXOptions): UniquenessOutcome {\n  // Étape 1 : validation des valeurs données.\n  if (hasConflicts(grid, size)) {\n    return { result: 'invalid', solutions: null, differences: null, stats: zeroStats }\n  }\n\n  // Étape 2 + 3 : recherche avec maxSolutions: 2.\n  const { status, solutions, stats } = solveSudokuIterative(grid, size, {\n    ...opts,\n    maxSolutions: 2,\n  })\n\n  if (status === 'cancelled') {\n    return { result: 'cancelled', solutions: null, differences: null, stats }\n  }\n  if (status === 'no-solution') {\n    return { result: 'no-solution', solutions: null, differences: null, stats }\n  }\n  // status === 'solved'\n  const sols = solutions ?? []\n  if (sols.length === 1) {\n    return { result: 'unique', solutions: sols, differences: null, stats }\n  }\n  // Two solutions\n  const [s1, s2] = sols\n  const differences: number[] = []\n  for (let i = 0; i < s1.length; i++) {\n    if (s1[i] !== s2[i]) differences.push(i)\n  }\n  return { result: 'multiple', solutions: sols, differences, stats }\n}\n```\n\nHmm, but should I overwrite maxSolutions if the caller passes opts.maxSolutions? The spec says `checkUniqueness(grid, size, opts?: DLXOptions)`. The options passed should be things like order, cancel, rng. For the uniqueness check, maxSolutions should always be 2 — that's the semantics of the check. Overwrite with maxSolutions: 2 (so the caller can't break the semantics). Actually, hmm — should I allow the caller to pass maxSolutions? No — the semantics of uniqueness check require exactly 2. Overwrite it. That's the safest: `maxSolutions: 2` after the spread.\n\nWait, there's one more consideration: the \"cancelled\" result — \"si la recherche est interrompue, le résultat est cancelled (jamais interprété comme absence de solution ou d'unicité)\". So if cancelled, return solutions as null (we can't trust partial results). Actually, if cancelled after finding the first solution, solutions[0] might be available, but the spec says the result is cancelled and \"jamais interprété comme absence de solution ou d'unicité\". I think it's cleanest to return null for solutions. Let me think: the tests say \"Annulation : grille 25×25, annuler → résultat cancelled\". Let me return null for solutions and differences. That's the safest interpretation.\n\nNow, about the stats for the 'invalid' case: timeMs 0, candidatesExplored 0, backtracks 0. Should I measure time? The spec says timeMs covers steps 2 and 3; for invalid, no search happens, so zero is correct. I could also measure the actual elapsed time of the hasConflicts call, but that's overkill. Keep zeros.\n\nNow, the test file `src/engine/uniqueness.test.ts`:\n\nTest grids (from the task):\n- Invalid (immediate conflict) 4×4:\n  ```\n  1 1 3 4\n  3 4 1 2\n  2 3 4 1\n  4 1 2 3\n  ```\n  = [1,1,3,4, 3,4,1,2, 2,3,4,1, 4,1,2,3]\n- No solution 4×4:\n  ```\n  1 2 3 0\n  3 4 1 0\n  4 1 2 0\n  2 3 0 4\n  ```\n  = [1,2,3,0, 3,4,1,0, 4,1,2,0, 2,3,0,4]\n- Unique 4×4:\n  ```\n  1 2 3 4\n  3 4 1 2\n  2 3 0 1\n  4 1 2 3\n  ```\n  = [1,2,3,4, 3,4,1,2, 2,3,0,1, 4,1,2,3]\n- Multiple 4×4:\n  ```\n  1 2 3 4\n  3 4 1 2\n  0 0 0 0\n  0 0 0 0\n  ```\n  = [1,2,3,4, 3,4,1,2, 0,0,0,0, 0,0,0,0]\n- Cancel: 25×25, cancel → cancelled.\n\nLet me verify the \"no solution\" grid:\n```\n1 2 3 0\n3 4 1 0\n4 1 2 0\n2 3 0 4\n```\nRow 3 (0-indexed): 2 3 0 4 → empty at (3,2). Column 2: 3,1,2,0 → (3,2) can't be 3, 1, 2 → can be 4. Column 2 has values 3,1,2 → (3,2) can be 4. Row 3: 2,3,_,4 → (3,2) can be 1. Region (bottom-left region, rows 2-3, cols 0-1): 4,1,2,3 → all values, no empty. Region (bottom-right, rows 2-3, cols 2-3): 2,0,0,4 → empty at (2,2),(2,3),(3,2). (3,2): row 3 forbids 2,3,4; column 2 forbids 3,1,2 → allowed: 1. So (3,2)=1. Then row 3 is complete: 2,3,1,4. Column 2: 3,1,2,1 → wait, that's a conflict! Column 2 becomes 3,1,2,1 — two 1s. Hmm, so no solution? Let me recheck.\n\nRow 2: 4 1 2 0 → (2,3) empty. Column 3: 0,0,0,4 → (2,3) can be 1,2,3. Row 2: 4,1,2 → (2,3) can be 3. So (2,3)=3. Then column 3: 0,0,3,4 → (0,3),(1,3) can be 1,2.\nRow 0: 1,2,3,(0) → (0,3) can be 4. But column 3 has 3,4 → (0,3) can be 1,2. Row 0 forbids 1,2,3 → (0,3)=4? Wait, row 0: 1,2,3,_ → (0,3) can only be 4. But column 3 now has (2,3)=3, (3,3)=4 → (0,3) can't be 4. Contradiction → no solution.\n\nBut wait, the solver's existing test uses NO_SOLUTION_4x4 = [1, 2, 3, 0, 3, 4, 1, 0, 4, 1, 2, 0, 2, 3, 0, 4], which is exactly this grid:\nRow 0: 1,2,3,0 ✓\nRow 1: 3,4,1,0 ✓\nRow 2: 4,1,2,0 ✓\nRow 3: 2,3,0,4 ✓\nYes, it's the same grid and the existing test confirms no-solution.\n\nUnique grid:\n```\n1 2 3 4\n3 4 1 2\n2 3 0 1\n4 1 2 3\n```\nRow 2: 2,3,_,1 → (2,2) can be 4 (row forbids 1,2,3). Column 2: 3,1,_,2 → (2,2) can be 4. Region (rows 2-3, cols 0-1): 2,3,4,1 → complete. Region (rows 2-3, cols 2-3): _,1,2,3 → (2,2) can be 4. So (2,2)=4, unique. This matches the existing VALID_4x4 with grid[10]=0 (index 10 = row 2, col 2). ✓ And the existing test confirms the solution equals VALID_4x4.\n\nMultiple grid:\n```\n1 2 3 4\n3 4 1 2\n0 0 0 0\n0 0 0 0\n```\n= the existing MULTI_4x4. The existing test confirms 4 solutions total with maxSolutions: 10. ✓\n\nNow, for the \"multiple\" test, I need to verify that the two solutions are valid, distinct, and that the differences correspond to the cells where they differ. Let me also check: do the 4 solutions of this grid all share the top 2 rows? Of course, since the top 2 rows are given. Differences will be within rows 2-3.\n\nAbout the cancellation test: 25×25 grid, cancel → cancelled. I need a 25×25 grid where the search is non-trivial so that cancel fires after some steps. Let me reuse the pattern from the existing tests: fullGrid(25) with cells where (r+c)%2===0 blanked out, and a cancel function that returns true after 10 steps. That's a good pattern.\n\nLet me define a fullGrid helper in the test file (same as the one in solverIterative.test.ts).\n\nAdditional test requirements:\n- Each of the 4 results + cancel. ✓\n- For \"multiple\": both solutions valid (isValidGrid), distinct, differences correspond to the cells where they differ. ✓\n- For \"unique\": only one solution returned. ✓\n- Stats are returned. ✓\n\nI should also add a test that the search stops at the second solution: for the multiple grid with maxSolutions: 2, the solver's candidatesExplored should be less than a full count. How to verify \"the search stops at the second solution (no complete counting)\"? I can compare: the number of candidatesExplored for the uniqueness check with maxSolutions=2 vs a direct call to solveSudokuIterative(MULTI_4x4, 4, {maxSolutions: 10}) — the latter explores more. For the 4×4 multiple grid: maxSolutions 2 vs 10. The search explores 4 solutions in total; stopping at 2 should have fewer candidatesExplored. Let me check if it's strictly less.\n\nFor MULTI_4x4 with maxSolutions: 2 vs 10 — the 10-solution run explores all 4 solutions. The 2-solution run stops after finding the second. So candidatesExplored should be strictly less in the 2-solution case. That's a reasonable assertion: `expect(outcome.stats.candidatesExplored).toBeLessThan(allSolutions.stats.candidatesExplored)`.\n\nHmm, is that guaranteed? After finding the 2nd solution, the search restores and finishes. In the 10-solution run, it continues to the 3rd and 4th, exploring more candidates. Yes, strictly more.\n\nAlso, the \"unique\" grid — I could assert that the returned solution equals the known full grid.\n\nNow, let me also think about whether to measure the time across steps. `solveSudokuIterative` starts timing internally. The stats it returns include timeMs measured internally. So the stats I return are the solver's stats, which cover the whole search (steps 2 and 3).\n\nEdge case: what if `hasConflicts` returns true because the grid length is wrong? The spec says invalid in that case. OK.\n\nOne more subtle point: `checkUniqueness` should also validate that size is a valid Sudoku size. `hasConflicts` doesn't check that; `buildSudoku` uses the size as-is. The task says \"taille N ∈ {4, 9, 16, 25}\". There's a `regionSize` in `sizes.ts` — let me check what it does. Let me read sizes.ts.\n\nAlso, let me check the style of the other test files, and check the eslint config for lint rules (e.g., no-irregular-whitespace, etc.). Let me quickly read sizes.ts and the eslint config.",
+          "native": {
+            "reasoningField": "reasoning"
+          },
+          "time": {
+            "created": 1797059245778,
+            "completed": 1797059405807
+          }
+        },
+        {
+          "type": "text",
+          "text": "Now let me check the remaining relevant files:"
+        },
+        {
+          "type": "tool",
+          "id": "call_h43aqszu",
+          "name": "read",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "path": "src/engine/sizes.ts"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Read file src/engine/sizes.ts, lines 1-25\n1: /**\n2:  * Tailles de Sudoku supportées par l'application (4×4, 9×9, 16×16, 25×25).\n3:  */\n4: export type SudokuSize = 4 | 9 | 16 | 25;\n5: \n6: /** Toutes les tailles supportées, par ordre croissant. */\n7: export const SIZES: readonly SudokuSize[] = [4, 9, 16, 25];\n8: \n9: /**\n10:  * Dimension des régions : R = √N (2, 3, 4 ou 5 selon la taille).\n11:  *\n12:  * @throws {TypeError} si `size` n'est pas une taille de Sudoku valide.\n13:  */\n14: export function regionSize(size: number): number {\n15:   const r = Math.sqrt(size);\n16:   if (!Number.isInteger(r)) {\n17:     throw new TypeError(`Taille de Sudoku invalide : ${size} (attendu 4, 9, 16 ou 25)`);\n18:   }\n19:   return r;\n20: }\n21: \n22: /** Teste si une valeur entière est une taille de Sudoku supportée. */\n23: export function isSudokuSize(value: number): value is SudokuSize {\n24:   return SIZES.some((s) => s === value);\n25: }"
+              }
+            ],
+            "metadata": {
+              "truncated": false
+            }
+          },
+          "time": {
+            "created": 1797059403697,
+            "ran": 1797059405810,
+            "completed": 1797059405823
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_m0z0r0of",
+          "name": "shell",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "command": "ls src/engine/ && git -C /home/kerestes/Sudoku_Solver_Harpia diff HEAD --stat"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "dlx.test.ts\ndlx.ts\nparse.test.ts\nparse.ts\nsizes.ts\nsolverIterative.test.ts\nsolverIterative.ts\nsolverParallel.test.ts\nsolverParallel.ts\nsolverRecursive.test.ts\nsolverRecursive.ts\nsudoku.test.ts\nsudoku.ts\n"
+              }
+            ],
+            "metadata": {
+              "status": "completed",
+              "truncated": false,
+              "exit": 0
+            }
+          },
+          "time": {
+            "created": 1797059405763,
+            "ran": 1797059405812,
+            "completed": 1797059405829
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "1c821db19b6c312f225a7fa23429d07bda53c153",
+        "end": "1c821db19b6c312f225a7fa23429d07bda53c153",
+        "files": []
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 3985,
+        "output": 3970,
+        "reasoning": 0,
+        "cache": {
+          "read": 22932,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_26916681f00142Va1AowlTKvzT",
+      "time": {
+        "created": 1797059405862,
+        "firstToken": 1797059407007,
+        "streamed": 1797059576427,
+        "completed": 1797059576447
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "qwen38-local:64k",
+        "providerID": "Ollama",
+        "variant": "medium"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "Alright, I've got the full picture now. Let's write the `uniqueness.ts` module.\n\nDesign decisions:\n- `checkUniqueness(grid, size, opts?)`:\n  1. If `hasConflicts(grid, size)` → `{ result: 'invalid', solutions: null, differences: null, stats: { timeMs: 0, candidatesExplored: 0, backtracks: 0 } }`.\n  2. Call `solveSudokuIterative(grid, size, { ...opts, maxSolutions: 2 })`.\n  3. Map the status:\n     - 'cancelled' → `{ result: 'cancelled', solutions: null, differences: null, stats }`\n     - 'no-solution' → `{ result: 'no-solution', solutions: null, differences: null, stats }`\n     - 'solved': if solutions.length === 1 → unique; otherwise multiple with diffs.\n\nNote that maxSolutions is always 2 (overriding opts) — the semantics of uniqueness checking require that.\n\nWait, one thing to consider: if the caller passes `maxSolutions` in opts, we override it. That's the right call: the semantics of the check are fixed.\n\nRegarding the \"invalid\" case — should the stats reflect the actual measured time? The spec says timeMs covers the search (steps 2 and 3). Since no search is performed, it's zero.\n\nAlso, should I use `isValidGrid` instead of `hasConflicts` for the invalid check? The spec explicitly says `hasConflicts(grid, size)`. I'll follow the spec exactly.\n\nHmm, wait — actually, let me reconsider. What if the grid contains out-of-range values (e.g., 9 in a 4×4)? `hasConflicts` ignores out-of-range values. Then `solveSudokuIterative` → `isValidGrid` is false → 'no-solution'. So out-of-range → 'no-solution'. Is that acceptable per the spec? The spec's 4 results: invalid = \"les valeurs initiales contiennent des contradictions\" (initial values contain contradictions). Out-of-range values are not strictly contradictions. The spec is clear: step 1 uses hasConflicts. I'll go with that. It also matches the \"no-solution\" semantics of the solver for invalid grids.\n\nNext, the docs: the JSDoc comment should be in French (matching the codebase style).\n\nLet's write the file:\n\n```ts\nimport type { DLXOptions, SolverStats } from './dlx'\nimport { solveSudokuIterative } from './solverIterative'\nimport { hasConflicts } from './sudoku'\n\n/**\n * Résultat de la vérification d'unicité d'un Sudoku.\n *\n * - 'invalid' : les valeurs initiales contiennent des contradictions (détectées\n *   par {@link hasConflicts}) ; aucune recherche n'est lancée.\n * - 'no-solution' : aucune solution complète n'existe (les valeurs données ne\n *   contiennent pas de contradiction immédiate).\n * - 'unique' : une seule solution a été trouvée et l'absence d'une deuxième a\n *   été démontrée.\n * - 'multiple' : au moins deux solutions distinctes existent.\n * - 'cancelled' : la recherche a été interrompue avant sa conclusion ; ce\n *   résultat ne doit jamais être interprété comme absence de solution ni\n *   comme preuve d'unicité.\n */\nexport type UniquenessResult = 'invalid' | 'no-solution' | 'unique' | 'multiple' | 'cancelled'\n\n/** Statistiques d'une vérification d'unicité. */\nexport interface UniquenessStats {\n  /** Temps réel de la recherche (étapes « première solution » + « deuxième solution »), en ms. */\n  timeMs: number\n  /** Nombre de candidats choisis et couverts. */\n  candidatesExplored: number\n  /** Nombre de retours en arrière. */\n  backtracks: number\n}\n\n/** Résultat d'une vérification d'unicité. */\nexport interface UniquenessOutcome {\n  /** Résultat de la vérification. */\n  result: UniquenessResult\n  /**\n   * [solution1] si unique, [solution1, solution2] si multiple, null sinon.\n   * Chaque solution est un tableau plat N².\n   */\n  solutions: number[][] | null\n  /**\n   * Indices (0..N²-1) des cellules différentes entre les deux solutions,\n   * seulement si `result` est 'multiple' ; null sinon.\n   */\n  differences: number[] | null\n  /** Statistiques de la recherche. */\n  stats: UniquenessStats\n}\n\n/**\n * Vérifie l'unicité d'un problème de Sudoku et distingue quatre résultats :\n * invalide, aucune solution, solution unique, solutions multiples (plus\n * l'annulation coopérative).\n *\n * - Étape 1 : validation des valeurs données avec {@link hasConflicts} ;\n *   si conflit → 'invalid' (pas de recherche).\n * - Étape 2 : recherche de la première solution avec le solveur DLX non\n *   récursif (`solveSudokuIterative`); aucune solution → 'no-solution'.\n * - Étape 3 : poursuite de la recherche (`maxSolutions: 2`) pour trouver une\n *   seconde solution distincte ; deuxièmes trouvée → 'multiple', recherche\n *   épuisée → 'unique'.\n *\n * La recherche s'arrête dès que la deuxième solution est trouvée : on ne\n * compte pas toutes les solutions.\n *\n * @param grid Grille N² en tableau plat (0 = vide, sinon 1..N).\n * @param size Taille du Sudoku (4, 9, 16 ou 25).\n * @param opts Options du solveur DLX (ordre des candidats, annulation\n *   coopérative, rng). `maxSolutions` est ignoré : la recherche est toujours\n *   limitée à 2 solutions.\n * @returns L'issue de la vérification d'unicité.\n */\nexport function checkUniqueness(grid: number[], size: number, opts?: DLXOptions): UniquenessOutcome {\n  // Étape 1 : les valeurs données contiennent-elles des contradictions ?\n  if (hasConflicts(grid, size)) {\n    return {\n      result: 'invalid',\n      solutions: null,\n      differences: null,\n      stats: { timeMs: 0, candidatesExplored: 0, backtracks: 0 },\n    }\n  }\n\n  // Étapes 2 et 3 : recherche d'au plus 2 solutions. Le temps mesuré couvre\n  // toute la recherche (première + poursuite vers la deuxième solution).\n  const { status, solutions, stats } = solveSudokuIterative(grid, size, {\n    ...opts,\n    maxSolutions: 2,\n  })\n\n  if (status === 'cancelled') {\n    // Annulation : on ne retient aucune solution (résultat non concluant).\n    return { result: 'cancelled', solutions: null, differences: null, stats }\n  }\n  if (status === 'no-solution') {\n    return { result: 'no-solution', solutions: null, differences: null, stats }\n  }\n\n  const found = solutions ?? []\n  if (found.length === 1) {\n    return { result: 'unique', solutions: found, differences: null, stats }\n  }\n\n  // Deux solutions : calculons les cellules où elles diffèrent.\n  const [first, second] = found\n  const differences: number[] = []\n  for (let i = 0; i < first.length; i++) {\n    if (first[i] !== second[i]) {\n      differences.push(i)\n    }\n  }\n  return { result: 'multiple', solutions: found, differences, stats }\n}\n```\n\nWait — in the 'multiple' case, what if `found.length > 2`? With maxSolutions: 2, that can't happen. So the destructuring of `found` is safe. But to be defensive, I could use the first two. Since maxSolutions: 2 is enforced, found.length is 1 or 2.\n\nHmm, one more thought about the stats type — the spec defines `UniquenessStats` with timeMs, candidatesExplored, backtracks, which is identical to `SolverStats`. I'll define it separately per the spec.\n\nNext, the test file:\n\n```ts\nimport { describe, expect, it } from 'vitest'\nimport { checkUniqueness } from './uniqueness'\nimport { isValidGrid } from './sudoku'\nimport { regionSize } from './sizes'\nimport { solveSudokuIterative } from './solverIterative'\n\n/** Grille 4×4 invalide : la ligne 0 contient deux 1 (conflit immédiat). */\nconst INVALID_4x4 = [1, 1, 3, 4, 3, 4, 1, 2, 2, 3, 4, 1, 4, 1, 2, 3]\n\n/** Grille 4×4 sans solution (pas de conflit immédiat). */\nconst NO_SOLUTION_4x4 = [1, 2, 3, 0, 3, 4, 1, 0, 4, 1, 2, 0, 2, 3, 0, 4]\n\n/** Grille 4×4 à solution unique ((2,2) forcé à 4). */\nconst UNIQUE_4x4 = [1, 2, 3, 4, 3, 4, 1, 2, 2, 3, 0, 1, 4, 1, 2, 3]\nconst UNIQUE_4x4_SOLUTION = [1, 2, 3, 4, 3, 4, 1, 2, 2, 3, 4, 1, 4, 1, 2, 3]\n\n/** Grille 4×4 à solutions multiples. */\nconst MULTI_4x4 = [1, 2, 3, 4, 3, 4, 1, 2, 0, 0, 0, 0, 0, 0, 0, 0]\n\n/**\n * Grille complète générée par le motif v(r,c) = (c + R*(r mod R) + (r div R)) mod N + 1.\n */\nfunction fullGrid(size: number): number[] {\n  const R = regionSize(size)\n  const grid: number[] = []\n  for (let r = 0; r < size; r++) {\n    for (let c = 0; c < size; c++) {\n      grid.push(((c + R * (r % R) + Math.floor(r / R)) % size) + 1)\n    }\n  }\n  return grid\n}\n\ndescribe('checkUniqueness', () => {\n  it('grille invalide (conflit immédiat) → invalid, sans recherche', () => {\n    const r = checkUniqueness(INVALID_4x4, 4)\n    expect(r.result).toBe('invalid')\n    expect(r.solutions).toBe(null)\n    expect(r.differences).toBe(null)\n    expect(r.stats).toEqual({ timeMs: 0, candidatesExplored: 0, backtracks: 0 })\n  })\n\n  it('grille sans solution → no-solution', () => {\n    const r = checkUniqueness(NO_SOLUTION_4x4, 4)\n    expect(r.result).toBe('no-solution')\n    expect(r.solutions).toBe(null)\n    expect(r.differences).toBe(null)\n    expect(r.stats.candidatesExplored).toBeGreaterThan(0)\n  })\n\n  it('grille à solution unique → unique, une seule solution renvoyée', () => {\n    const r = checkUniqueness(UNIQUE_4x4, 4)\n    expect(r.result).toBe('unique')\n    expect(r.solutions?.length).toBe(1)\n    expect(r.solutions?.[0]).toEqual(UNIQUE_4x4_SOLUTION)\n    expect(r.differences).toBe(null)\n  })\n\n  it('grille à solutions multiples → multiple, 2 solutions distinctes et valides, différences correctes', () => {\n    const r = checkUniqueness(MULTI_4x4, 4)\n    expect(r.result).toBe('multiple')\n    expect(r.solutions?.length).toBe(2)\n    const [s1, s2] = r.solutions!\n    expect(isValidGrid(s1, 4)).toBe(true)\n    expect(isValidGrid(s2, 4)).toBe(true)\n    expect(s1.join('')).not.toBe(s2.join(''))\n    // Les différences correspondent exactement aux cellules où elles diffèrent.\n    const expectedDifferences: number[] = []\n    for (let i = 0; i < s1.length; i++) {\n      if (s1[i] !== s2[i]) expectedDifferences.push(i)\n    }\n    expect(r.differences).toEqual(expectedDifferences)\n    expect(r.differences).not.toBeNull()\n    expect(r.differences!).length > 0\n  })\n\n  it('la recherche s\\'arrête dès la 2e solution (pas de comptage complet)', () => {\n    const r = checkUniqueness(MULTI_4x4, 4)\n    const full = solveSudokuIterative(MULTI_4x4, 4, { maxSolutions: 10 })\n    expect(full.solutions?.length).toBe(4)\n    expect(r.stats.candidatesExplored).toBeLessThan(full.stats.candidatesExplored)\n  })\n\n  it('annulation (25×25) → cancelled', () => {\n    const grid = fullGrid(25)\n    for (let r = 0; r < 25; r++) {\n      for (let c = 0; c < 25; c++) {\n        if ((r + c) % 2 === 0) {\n          grid[r * 25 + c] = 0\n        }\n      }\n    }\n    let steps = 0\n    const cancel = () => {\n      steps++\n      return steps > 10\n    }\n    const r = checkUniqueness(grid, 25, { cancel })\n    expect(r.result).toBe('cancelled')\n    expect(r.solutions).toBe(null)\n    expect(r.differences).toBe(null)\n  })\n\n  it('statistiques renvoyées pour chaque résultat de recherche', () => {\n    for (const [grid, size] of [[UNIQUE_4x4, 4], [MULTI_4x4, 4], [NO_SOLUTION_4x4, 4]] as const) {\n      const r = checkUniqueness(grid, size)\n      expect(r.stats.timeMs).toBeGreaterThanOrEqual(0)\n      expect(r.stats.candidatesExplored).toBeGreaterThanOrEqual(0)\n      expect(r.stats.backtracks).toBeGreaterThanOrEqual(0)\n    }\n  })\n})\n```\n\nHmm, wait — I need to double-check the \"no-solution\" grid and the solver. The existing tests confirm NO_SOLUTION_4x4 → no-solution. ✓\n\nOne question: for the invalid grid, the stats — should timeMs be exactly 0? I'm setting it to 0. The test asserts exact match. That's fine.\n\nAlso, the \"multiple\" test: I want to confirm the two solutions are distinct. With the forward order and maxSolutions: 2 on MULTI_4x4, the existing tests confirm two distinct solutions are returned. ✓\n\nLet me also think about the \"s'arrête dès la 2e solution\" assertion — candidatesExplored for the 2-solution run vs the 10-solution run. The full run finds 4 solutions, so it explores strictly more candidates. I'm confident about that.\n\nAnother potential edge: the \"cancelled\" test. The 25×25 grid with half the cells blanked — search needs more than 10 steps. The existing tests in solverIterative.test.ts use the same setup and confirm cancelled. ✓\n\nNow, one more consideration: the task says \"Entrée : grille `number[]` (partielle ou complète), taille N ∈ {4, 9, 16, 25}\". Should I also test a complete grid? If the grid is complete and valid, hasConflicts is false, then solveSudokuIterative: the grid is complete → all columns are covered → the solution is recorded immediately → unique. If the complete grid is invalid (has a conflict), → invalid. Should I add a test for a complete grid → unique? That's a nice addition — the spec says the input can be \"partielle ou complète\". Let me add it: fullGrid(4) → unique, solution = grid.\n\nLet me also think about whether the \"invalid\" case should be checked via `hasConflicts`, which returns true when the length is wrong. Yes, that's fine.\n\nShould I also consider the case where the grid is complete but invalid? That's covered by invalid.\n\nAlright, let's write the file. Style notes:\n- The codebase uses 2-space indentation, no semicolons (prettier config?). Let me check .prettierrc.json.",
+          "native": {
+            "reasoningField": "reasoning"
+          },
+          "time": {
+            "created": 1797059407008,
+            "completed": 1797059576420
+          }
+        },
+        {
+          "type": "text",
+          "text": "Let me check the formatting and lint configs:"
+        },
+        {
+          "type": "tool",
+          "id": "call_9nzxsjbp",
+          "name": "read",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "path": ".prettierrc.json"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Read file .prettierrc.json, lines 1-8\n1: {\n2:   \"singleQuote\": true,\n3:   \"semi\": false,\n4:   \"trailingComma\": \"all\",\n5:   \"printWidth\": 100,\n6:   \"tabWidth\": 2,\n7:   \"endOfLine\": \"lf\"\n8: }"
+              }
+            ],
+            "metadata": {
+              "truncated": false
+            }
+          },
+          "time": {
+            "created": 1797059575215,
+            "ran": 1797059576423,
+            "completed": 1797059576434
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_59boj2yi",
+          "name": "read",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "path": "eslint.config.js"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Read file eslint.config.js, lines 1-38\n1: import js from '@eslint/js'\n2: import prettier from 'eslint-config-prettier/flat'\n3: import react from 'eslint-plugin-react'\n4: import reactHooks from 'eslint-plugin-react-hooks'\n5: import tscfg from '@typescript-eslint/eslint-plugin'\n6: import globals from 'globals'\n7: \n8: export default [\n9:   {\n10:     ignores: ['dist'],\n11:   },\n12:   prettier,\n13:   js.configs.recommended,\n14:   ...tscfg.configs['flat/recommended'],\n15:   react.configs.flat.recommended,\n16:   reactHooks.configs.flat.recommended,\n17:   {\n18:     settings: {\n19:       react: { version: 'detect' },\n20:     },\n21:   },\n22:   {\n23:     files: ['src/**/*.ts', 'src/**/*.tsx'],\n24:     languageOptions: {\n25:       globals: globals.browser,\n26:     },\n27:     rules: {\n28:       // Le runtime JSX automatique est utilisé (pas besoin de React en scope)\n29:       'react/react-in-jsx-scope': 'off',\n30:     },\n31:   },\n32:   {\n33:     files: ['vite.config.ts'],\n34:     languageOptions: {\n35:       globals: globals.node,\n36:     },\n37:   },\n38: ]"
+              }
+            ],
+            "metadata": {
+              "truncated": false
+            }
+          },
+          "time": {
+            "created": 1797059576373,
+            "ran": 1797059576425,
+            "completed": 1797059576436
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "1c821db19b6c312f225a7fa23429d07bda53c153",
+        "end": "1c821db19b6c312f225a7fa23429d07bda53c153",
+        "files": []
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 440,
+        "output": 4010,
+        "reasoning": 0,
+        "cache": {
+          "read": 30886,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_26919028f001PYwAk1rhXTXGTl",
+      "time": {
+        "created": 1797059576471,
+        "firstToken": 1797059577748,
+        "streamed": 1797059637328,
+        "completed": 1797059637368
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "qwen38-local:64k",
+        "providerID": "Ollama",
+        "variant": "medium"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "I've grasped all the context. Now I'll implement the `src/engine/uniqueness.ts` module and its tests.\n\nI'll write the implementation file with French JSDoc comments matching the codebase style.",
+          "native": {
+            "reasoningField": "reasoning"
+          },
+          "time": {
+            "created": 1797059577749,
+            "completed": 1797059637321
+          }
+        },
+        {
+          "type": "text",
+          "text": "I have full context now. Let me implement the `uniqueness.ts` module:"
+        },
+        {
+          "type": "tool",
+          "id": "call_ot6nakeu",
+          "name": "write",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "path": "src/engine/uniqueness.ts",
+              "content": "import type { DLXOptions } from './dlx'\nimport { solveSudokuIterative } from './solverIterative'\nimport { hasConflicts } from './sudoku'\n\n/**\n * Résultat de la vérification d'unicité d'un Sudoku.\n *\n * - 'invalid' : les valeurs initiales contiennent des contradictions\n *   (détectées par {@link hasConflicts}) ; aucune recherche n'est lancée.\n * - 'no-solution' : les valeurs initiales ne contiennent pas de contradiction\n *   immédiate, mais aucune solution complète n'existe.\n * - 'unique' : une solution a été trouvée et l'absence d'une deuxième a été\n *   démontrée.\n * - 'multiple' : au moins deux solutions distinctes existent.\n * - 'cancelled' : la recherche a été interrompue avant sa conclusion. Ce\n *   résultat ne doit jamais être interprété comme absence de solution ni\n *   comme preuve d'unicité.\n */\nexport type UniquenessResult = 'invalid' | 'no-solution' | 'unique' | 'multiple' | 'cancelled'\n\n/** Statistiques d'une vérification d'unicité. */\nexport interface UniquenessStats {\n  /** Temps réel de la recherche (étapes « première solution » + « recherche de la deuxième »), en ms. */\n  timeMs: number\n  /** Nombre de candidats choisis et couverts (y compris ceux annulés par backtracking). */\n  candidatesExplored: number\n  /** Nombre de retours en arrière. */\n  backtracks: number\n}\n\n/** Résultat d'une vérification d'unicité. */\nexport interface UniquenessOutcome {\n  /** Résultat de la vérification. */\n  result: UniquenessResult\n  /**\n   * `[solution1]` si unique, `[solution1, solution2]` si multiple, `null`\n   * sinon. Chaque solution est un tableau plat `number[]` de longueur N².\n   */\n  solutions: number[][] | null\n  /**\n   * Indices (0..N²-1) des cellules différentes entre les deux solutions,\n   * uniquement si `result` est `'multiple'` ; `null` sinon.\n   */\n  differences: number[] | null\n  /** Statistiques de la recherche. */\n  stats: UniquenessStats\n}\n\n/**\n * Vérifie l'unicité d'un problème de Sudoku et distingue quatre résultats :\n * invalide, aucune solution, solution unique, solutions multiples (plus\n * l'annulation coopérative).\n *\n * - Étape 1 : validation des valeurs données avec {@link hasConflicts} ;\n *   si conflit → `'invalid'` (pas de recherche).\n * - Étape 2 : recherche de la première solution avec le solveur DLX non\n *   récursif (`solveSudokuIterative`) ; aucune solution → `'no-solution'`.\n * - Étape 3 : poursuite de la recherche (`maxSolutions: 2`) pour trouver une\n *   seconde solution distincte ; deuxième trouvée → `'multiple'`, recherche\n *   épuisée → `'unique'`.\n *\n * La recherche s'arrête dès que la deuxième solution est trouvée : on ne\n * compte pas toutes les solutions.\n *\n * @param grid Grille N² en tableau plat (0 = vide, sinon 1..N).\n * @param size Taille du Sudoku (4, 9, 16 ou 25).\n * @param opts Options du solveur DLX (ordre des candidats, annulation\n *   coopérative, rng). `maxSolutions` est ignoré : la recherche est toujours\n *   limitée à 2 solutions.\n * @returns L'issue de la vérification d'unicité.\n */\nexport function checkUniqueness(grid: number[], size: number, opts?: DLXOptions): UniquenessOutcome {\n  // Étape 1 : les valeurs données contiennent-elles des contradictions ?\n  if (hasConflicts(grid, size)) {\n    return {\n      result: 'invalid',\n      solutions: null,\n      differences: null,\n      stats: { timeMs: 0, candidatesExplored: 0, backtracks: 0 },\n    }\n  }\n\n  // Étapes 2 et 3 : recherche d'au plus 2 solutions. Le temps mesuré couvre\n  // toute la recherche (première solution + poursuite vers la deuxième).\n  const { status, solutions, stats } = solveSudokuIterative(grid, size, {\n    ...opts,\n    maxSolutions: 2,\n  })\n\n  if (status === 'cancelled') {\n    // Annulation : résultat non concluant, on ne retient aucune solution.\n    return { result: 'cancelled', solutions: null, differences: null, stats }\n  }\n  if (status === 'no-solution') {\n    return { result: 'no-solution', solutions: null, differences: null, stats }\n  }\n\n  const found = solutions ?? []\n  if (found.length === 1) {\n    return { result: 'unique', solutions: found, differences: null, stats }\n  }\n\n  // Deux solutions : calcul des indices des cellules où elles diffèrent.\n  const [first, second] = found\n  const differences: number[] = []\n  for (let i = 0; i < first.length; i++) {\n    if (first[i] !== second[i]) {\n      differences.push(i)\n    }\n  }\n  return { result: 'multiple', solutions: found, differences, stats }\n}\n"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Created file successfully: src/engine/uniqueness.ts"
+              }
+            ],
+            "metadata": {
+              "truncated": false
+            }
+          },
+          "time": {
+            "created": 1797059637274,
+            "ran": 1797059637325,
+            "completed": 1797059637333
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "1c821db19b6c312f225a7fa23429d07bda53c153",
+        "end": "700b16291e50d6596bd561ce9000ea0b3643e9a0",
+        "files": [
+          "src/engine/uniqueness.ts"
+        ]
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 487,
+        "output": 1367,
+        "reasoning": 0,
+        "cache": {
+          "read": 35335,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_26919f089001Xp8hlhwF3z21qD",
+      "time": {
+        "created": 1797059637390,
+        "firstToken": 1797059637841,
+        "streamed": 1797059739775,
+        "completed": 1797059739807
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "qwen38-local:64k",
+        "providerID": "Ollama",
+        "variant": "medium"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "Alright, now for the test file. Let me verify the grids once more:\n\n- Invalid 4×4:\n  ```\n  1 1 3 4\n  3 4 1 2\n  2 3 4 1\n  4 1 2 3\n  ```\n  = [1,1,3,4, 3,4,1,2, 2,3,4,1, 4,1,2,3]\n\n- No solution 4×4:\n  ```\n  1 2 3 0\n  3 4 1 0\n  4 1 2 0\n  2 3 0 4\n  ```\n  = [1,2,3,0, 3,4,1,0, 4,1,2,0, 2,3,0,4]\n\n- Unique 4×4:\n  ```\n  1 2 3 4\n  3 4 1 2\n  2 3 0 1\n  4 1 2 3\n  ```\n  = [1,2,3,4, 3,4,1,2, 2,3,0,1, 4,1,2,3]\n  Solution = [1,2,3,4, 3,4,1,2, 2,3,4,1, 4,1,2,3] (the known VALID_4x4)\n\n- Multiple 4×4:\n  = [1,2,3,4, 3,4,1,2, 0,0,0,0, 0,0,0,0]\n\n- Cancellation: 25×25, fullGrid with the cells where (r+c)%2===0 left blank, cancelled after 10 steps.\n\nNow, one test worth adding: a complete valid grid → unique. The task says \"Entrée : grille number[] (partielle ou complète)\". I'll include it.\n\nAlright, let me write the test file.",
+          "native": {
+            "reasoningField": "reasoning"
+          },
+          "time": {
+            "created": 1797059637843,
+            "completed": 1797059739770
+          }
+        },
+        {
+          "type": "text",
+          "text": "Now the test file:"
+        },
+        {
+          "type": "tool",
+          "id": "call_sypkuuea",
+          "name": "write",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "content": "import { describe, expect, it } from 'vitest'\nimport { solveSudokuIterative } from './solverIterative'\nimport { isValidGrid } from './sudoku'\nimport { regionSize } from './sizes'\nimport { checkUniqueness } from './uniqueness'\n\n/** Grille 4×4 invalide : la ligne 0 contient deux 1 (conflit immédiat). */\nconst INVALID_4x4 = [1, 1, 3, 4, 3, 4, 1, 2, 2, 3, 4, 1, 4, 1, 2, 3]\n\n/** Grille 4×4 sans solution (pas de conflit immédiat). */\nconst NO_SOLUTION_4x4 = [1, 2, 3, 0, 3, 4, 1, 0, 4, 1, 2, 0, 2, 3, 0, 4]\n\n/** Grille 4×4 à solution unique ((2,2) forcé à 4). */\nconst UNIQUE_4x4 = [1, 2, 3, 4, 3, 4, 1, 2, 2, 3, 0, 1, 4, 1, 2, 3]\n/** Solution connue de UNIQUE_4x4. */\nconst UNIQUE_4x4_SOLUTION = [1, 2, 3, 4, 3, 4, 1, 2, 2, 3, 4, 1, 4, 1, 2, 3]\n\n/** Grille 4×4 à solutions multiples. */\nconst MULTI_4x4 = [1, 2, 3, 4, 3, 4, 1, 2, 0, 0, 0, 0, 0, 0, 0, 0]\n\n/**\n * Grille complète générée par le motif v(r,c) = (c + R*(r mod R) + (r div R)) mod N + 1.\n */\nfunction fullGrid(size: number): number[] {\n  const R = regionSize(size)\n  const grid: number[] = []\n  for (let r = 0; r < size; r++) {\n    for (let c = 0; c < size; c++) {\n      grid.push(((c + R * (r % R) + Math.floor(r / R)) % size) + 1)\n    }\n  }\n  return grid\n}\n\ndescribe('checkUniqueness', () => {\n  it('grille invalide (conflit immédiat) → invalid, sans recherche', () => {\n    const r = checkUniqueness(INVALID_4x4, 4)\n    expect(r.result).toBe('invalid')\n    expect(r.solutions).toBe(null)\n    expect(r.differences).toBe(null)\n    expect(r.stats).toEqual({ timeMs: 0, candidatesExplored: 0, backtracks: 0 })\n  })\n\n  it('grille sans solution → no-solution', () => {\n    const r = checkUniqueness(NO_SOLUTION_4x4, 4)\n    expect(r.result).toBe('no-solution')\n    expect(r.solutions).toBe(null)\n    expect(r.differences).toBe(null)\n    expect(r.stats.candidatesExplored).toBeGreaterThan(0)\n  })\n\n  it('grille à solution unique → unique, une seule solution renvoyée', () => {\n    const r = checkUniqueness(UNIQUE_4x4, 4)\n    expect(r.result).toBe('unique')\n    expect(r.solutions?.length).toBe(1)\n    expect(r.solutions?.[0]).toEqual(UNIQUE_4x4_SOLUTION)\n    expect(isValidGrid(r.solutions![0], 4)).toBe(true)\n    expect(r.differences).toBe(null)\n  })\n\n  it('grille complète et valide → unique', () => {\n    const grid = fullGrid(4)\n    const r = checkUniqueness(grid, 4)\n    expect(r.result).toBe('unique')\n    expect(r.solutions?.[0]).toEqual(grid)\n    expect(r.differences).toBe(null)\n  })\n\n  it('grille à solutions multiples → multiple, 2 solutions distinctes et valides', () => {\n    const r = checkUniqueness(MULTI_4x4, 4)\n    expect(r.result).toBe('multiple')\n    expect(r.solutions?.length).toBe(2)\n    const [s1, s2] = r.solutions!\n    expect(isValidGrid(s1, 4)).toBe(true)\n    expect(isValidGrid(s2, 4)).toBe(true)\n    expect(s1.join('')).not.toBe(s2.join(''))\n  })\n\n  it('pour « multiple », differences correspond aux cellules où les 2 solutions diffèrent', () => {\n    const r = checkUniqueness(MULTI_4x4, 4)\n    expect(r.result).toBe('multiple')\n    const [s1, s2] = r.solutions!\n    const expectedDifferences: number[] = []\n    for (let i = 0; i < s1.length; i++) {\n      if (s1[i] !== s2[i]) {\n        expectedDifferences.push(i)\n      }\n    }\n    expect(expectedDifferences.length).toBeGreaterThan(0)\n    expect(r.differences).toEqual(expectedDifferences)\n  })\n\n  it('la recherche s\\'arrête dès la 2e solution (pas de comptage complet)', () => {\n    const r = checkUniqueness(MULTI_4x4, 4)\n    const full = solveSudokuIterative(MULTI_4x4, 4, { maxSolutions: 10 })\n    // La grille possède 4 solutions : la recherche limitée à 2 explore moins.\n    expect(full.solutions?.length).toBe(4)\n    expect(r.stats.candidatesExplored).toBeLessThan(full.stats.candidatesExplored)\n  })\n\n  it('annulation coopérative (25×25) → cancelled, jamais interprété comme absence de solution', () => {\n    const grid = fullGrid(25)\n    for (let r = 0; r < 25; r++) {\n      for (let c = 0; c < 25; c++) {\n        if ((r + c) % 2 === 0) {\n          grid[r * 25 + c] = 0\n        }\n      }\n    }\n    let steps = 0\n    const cancel = () => {\n      steps++\n      return steps > 10\n    }\n    const r = checkUniqueness(grid, 25, { cancel })\n    expect(r.result).toBe('cancelled')\n    expect(r.solutions).toBe(null)\n    expect(r.differences).toBe(null)\n  })\n\n  it('statistiques renvoyées et cohérentes pour chaque résultat de recherche', () => {\n    const grids: Array<[number[], number]> = [\n      [NO_SOLUTION_4x4, 4],\n      [UNIQUE_4x4, 4],\n      [MULTI_4x4, 4],\n    ]\n    for (const [grid, size] of grids) {\n      const r = checkUniqueness(grid, size)\n      expect(r.stats.timeMs).toBeGreaterThanOrEqual(0)\n      expect(r.stats.candidatesExplored).toBeGreaterThanOrEqual(0)\n      expect(r.stats.backtracks).toBeGreaterThanOrEqual(0)\n    }\n  })\n})\n",
+              "path": "src/engine/uniqueness.test.ts"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Created file successfully: src/engine/uniqueness.test.ts"
+              }
+            ],
+            "metadata": {
+              "truncated": false
+            }
+          },
+          "time": {
+            "created": 1797059739720,
+            "ran": 1797059739773,
+            "completed": 1797059739778
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "700b16291e50d6596bd561ce9000ea0b3643e9a0",
+        "end": "df12b2d4cc85ee4e5235485b57bda75af479333c",
+        "files": [
+          "src/engine/uniqueness.test.ts"
+        ]
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 26,
+        "output": 2279,
+        "reasoning": 0,
+        "cache": {
+          "read": 37188,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_2691b80ab001859Wy8wrOogmPK",
+      "time": {
+        "created": 1797059739825,
+        "firstToken": 1797059743672,
+        "streamed": 1797059746873,
+        "completed": 1797059750006
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "qwen38-local:64k",
+        "providerID": "Ollama",
+        "variant": "medium"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "Next, I'll run the tests, lint, and build:",
+          "native": {
+            "reasoningField": "reasoning"
+          },
+          "time": {
+            "created": 1797059743673,
+            "completed": 1797059746869
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_59cgkbxq",
+          "name": "shell",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "command": "npm test 2>&1 | tail -40",
+              "timeout": 300000
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "\n> sudoku-studio@0.1.0 test\n> vitest run\n\n\n RUN  v5.1.2 /home/kerestes/Sudoku_Solver_Harpia\n\n ❯ src/engine/uniqueness.test.ts (9 tests | 1 failed) 62ms\n   ❯ checkUniqueness (9)\n     × grille sans solution → no-solution 10ms\n\n⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯\n\n FAIL  src/engine/uniqueness.test.ts > checkUniqueness > grille sans solution → no-solution\nAssertionError: expected 0 to be greater than 0\n ❯ src/engine/uniqueness.test.ts:49:40\n     47|     expect(r.solutions).toBe(null)\n     48|     expect(r.differences).toBe(null)\n     49|     expect(r.stats.candidatesExplored).toBeGreaterThan(0)\n       |                                        ^\n     50|   })\n     51|\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯\n\n\n Test Files  1 failed | 7 passed (8)\n      Tests  1 failed | 97 passed (98)\n   Start at  08:15:47\n   Duration  2.02s (environment 84%, tests 7%, import 5%, transform 3%)\n\n"
+              }
+            ],
+            "metadata": {
+              "status": "completed",
+              "truncated": false,
+              "exit": 0
+            }
+          },
+          "time": {
+            "created": 1797059746820,
+            "ran": 1797059746872,
+            "completed": 1797059749992
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "df12b2d4cc85ee4e5235485b57bda75af479333c",
+        "end": "df12b2d4cc85ee4e5235485b57bda75af479333c",
+        "files": []
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 2308,
+        "output": 69,
+        "reasoning": 0,
+        "cache": {
+          "read": 37210,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_2691ba8880012kB348mBWBRH6a",
+      "time": {
+        "created": 1797059750030,
+        "firstToken": 1797059751275,
+        "streamed": 1797059808490,
+        "completed": 1797059808526
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "qwen38-local:64k",
+        "providerID": "Ollama",
+        "variant": "medium"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "Interesting — for the no-solution grid, `candidatesExplored` is 0. Let me think about why.\n\nGrid:\n```\n1 2 3 0\n3 4 1 0\n4 1 2 0\n2 3 0 4\n```\n\nEmpty cells: (0,3), (1,3), (2,3), (3,2).\n\nAfter the pre-application of the given values, let me compute the candidates:\n- (0,3): row 0 has 1,2,3 → can only be 4. Column 3: 0,0,0,4 → 4 is used at (3,3). Region (top-right, rows 0-1, cols 2-3): 3,0,1,0 → 4 is possible. So the candidates for (0,3): 4 is forbidden by column 3. Remaining candidates: none? Row forbids 1,2,3; column forbids 4. So (0,3) has zero candidates.\n\nTherefore the DLX matrix for (0,3) has zero rows. When `buildSudoku` is called, no row is added for (0,3) (the row for value 4 is... no wait, actually rows are added for all values 1..4 of empty cells, and then columns are covered for the given values). Let me think: for (0,3), rows are added for values 1,2,3,4. Then the given values cover the columns: rowValCol(0,1), rowValCol(0,2), rowValCol(0,3), colValCol(3,4), regionValCol(0,1), regionValCol(0,2) (region (0,3) is region 0 = top-left? no wait).\n\nWait, region of (0,3): R=2, region = floor(0/2)*2 + floor(3/2) = 1 (top-right). Given values in region 1: (0,2)=3, (1,2)=1. So regionValCol(1,3) and regionValCol(1,1) are covered.\n\nFor candidate (0,3,4): the columns are cellCol(0,3), rowValCol(0,4), colValCol(3,4), regionValCol(1,4). colValCol(3,4) is covered (given value (3,3)=4). So the row for (0,3,4) is removed. Similarly (0,3,1): rowValCol(0,1) is covered. (0,3,2): rowValCol(0,2) is covered. (0,3,3): rowValCol(0,3) is covered. So the cell column cellCol(0,3) ends up with zero rows.\n\nThen in the solver: the constructor — `if (this.dlx.root.R !== this.dlx.root)` — there are still uncovered columns (the cell column for (0,3) with size 0, and so on). So selectColumn picks the smallest column — the one with 0 rows (cellCol(0,3)). Cover it, push a frame with rows = [] (empty).\n\nThen in step(): the top frame has rows.length = 0, so popFrame → uncovered... wait, in step() with no solution: frame = stack[0], frame.index (0) < frame.rows.length (0)? No → popFrame(frame), stack.pop(). Returns true. Next step: stack is empty, and root.R !== root (columns still uncovered) → frame === undefined → finished = true, returns false.\n\nSo the search finishes immediately with 0 candidates explored. That's why candidatesExplored = 0. The status is still 'no-solution'.\n\nSo my test assertion `candidatesExplored > 0` is wrong for this particular grid — the search is trivially empty. I should either relax the assertion to `>= 0` in this test, or remove it. The \"statistiques\" test already asserts >= 0. Let me just remove the `> 0` assertion in the no-solution test and keep `>= 0`.\n\nActually, for the no-solution test, I'll assert that the status is correct and that the stats are consistent (timeMs >= 0, etc.). Let me update it.",
+          "native": {
+            "reasoningField": "reasoning"
+          },
+          "time": {
+            "created": 1797059751276,
+            "completed": 1797059808485
+          }
+        },
+        {
+          "type": "text",
+          "text": "The no-solution grid is degenerate: an empty cell has zero candidates, so the search exhausts instantly with 0 candidates explored. Let me fix that test assertion:"
+        },
+        {
+          "type": "tool",
+          "id": "call_ywyiortc",
+          "name": "edit",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "path": "src/engine/uniqueness.test.ts",
+              "oldString": "  it('grille sans solution → no-solution', () => {\n    const r = checkUniqueness(NO_SOLUTION_4x4, 4)\n    expect(r.result).toBe('no-solution')\n    expect(r.solutions).toBe(null)\n    expect(r.differences).toBe(null)\n    expect(r.stats.candidatesExplored).toBeGreaterThan(0)\n  })",
+              "newString": "  it('grille sans solution → no-solution', () => {\n    const r = checkUniqueness(NO_SOLUTION_4x4, 4)\n    expect(r.result).toBe('no-solution')\n    expect(r.solutions).toBe(null)\n    expect(r.differences).toBe(null)\n    expect(r.stats.timeMs).toBeGreaterThanOrEqual(0)\n    expect(r.stats.candidatesExplored).toBeGreaterThanOrEqual(0)\n    expect(r.stats.backtracks).toBeGreaterThanOrEqual(0)\n  })"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Edited src/engine/uniqueness.test.ts (1 replacement)"
+              }
+            ],
+            "metadata": {
+              "files": [
+                {
+                  "file": "src/engine/uniqueness.test.ts",
+                  "patch": "Index: src/engine/uniqueness.test.ts\n===================================================================\n--- src/engine/uniqueness.test.ts\n+++ src/engine/uniqueness.test.ts\n@@ -45,9 +45,11 @@\n     const r = checkUniqueness(NO_SOLUTION_4x4, 4)\n     expect(r.result).toBe('no-solution')\n     expect(r.solutions).toBe(null)\n     expect(r.differences).toBe(null)\n-    expect(r.stats.candidatesExplored).toBeGreaterThan(0)\n+    expect(r.stats.timeMs).toBeGreaterThanOrEqual(0)\n+    expect(r.stats.candidatesExplored).toBeGreaterThanOrEqual(0)\n+    expect(r.stats.backtracks).toBeGreaterThanOrEqual(0)\n   })\n \n   it('grille à solution unique → unique, une seule solution renvoyée', () => {\n     const r = checkUniqueness(UNIQUE_4x4, 4)\n",
+                  "status": "modified",
+                  "additions": 3,
+                  "deletions": 1
+                }
+              ],
+              "truncated": false
+            }
+          },
+          "time": {
+            "created": 1797059808434,
+            "ran": 1797059808487,
+            "completed": 1797059808496
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "df12b2d4cc85ee4e5235485b57bda75af479333c",
+        "end": "c2d5436ddd4e347f6a198ff76ee1332f11ace5a1",
+        "files": [
+          "src/engine/uniqueness.test.ts"
+        ]
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 422,
+        "output": 1253,
+        "reasoning": 0,
+        "cache": {
+          "read": 39586,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_2691c8d19001nbjXNypbEj3Kz8",
+      "time": {
+        "created": 1797059808544,
+        "firstToken": 1797059808969,
+        "streamed": 1797059813689,
+        "completed": 1797059820878
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "qwen38-local:64k",
+        "providerID": "Ollama",
+        "variant": "medium"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "Alright, let's run the tests again, and also run lint and the build.",
+          "native": {
+            "reasoningField": "reasoning"
+          },
+          "time": {
+            "created": 1797059808970,
+            "completed": 1797059813686
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_vdgv4eul",
+          "name": "shell",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "command": "npm test 2>&1 | tail -15 && npm run lint 2>&1 | tail -10 && npm run build 2>&1 | tail -15",
+              "timeout": 300000
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "\n> sudoku-studio@0.1.0 test\n> vitest run\n\n\n RUN  v5.1.2 /home/kerestes/Sudoku_Solver_Harpia\n\n\n Test Files  8 passed (8)\n      Tests  98 passed (98)\n   Start at  08:16:54\n   Duration  1.57s (environment 81%, tests 10%, import 5%, transform 3%, worker 1%)\n\n\n> sudoku-studio@0.1.0 lint\n> eslint .\n\n\n> sudoku-studio@0.1.0 build\n> tsc -b && vite build\n\nvite v8.4.2 building client environment for production...\ntransforming...\n✓ 19 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/index.html                   0.46 kB │ gzip:  0.29 kB\ndist/assets/index-DWhVvh07.css    1.65 kB │ gzip:  0.75 kB\ndist/assets/index-BKJtn8R0.js   220.22 kB │ gzip: 68.82 kB\n\n✓ built in 174ms\n"
+              }
+            ],
+            "metadata": {
+              "status": "completed",
+              "truncated": false,
+              "exit": 0
+            }
+          },
+          "time": {
+            "created": 1797059813614,
+            "ran": 1797059813688,
+            "completed": 1797059820870
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "c2d5436ddd4e347f6a198ff76ee1332f11ace5a1",
+        "end": "c2d5436ddd4e347f6a198ff76ee1332f11ace5a1",
+        "files": []
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 28,
+        "output": 99,
+        "reasoning": 0,
+        "cache": {
+          "read": 41260,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_2691cbd5b001QDdRkmHRyyZRaJ",
+      "time": {
+        "created": 1797059820898,
+        "firstToken": 1797059821868,
+        "streamed": 1797059850710,
+        "completed": 1797059850752
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "qwen38-local:64k",
+        "providerID": "Ollama",
+        "variant": "medium"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "All 98 tests pass, lint is clean, build is clean too. Just to be safe, let's also run the prettier format check (the repo has format:check, and lint includes prettier via eslint-config-prettier, so the formatting rules are already enforced). Since eslint with the prettier config passed, the formatting is fine.\n\nNext, I'll update the task status in `tasks/05-solveur-unicite.md` and the status table in `tasks/README.md`, then commit.\n\nThe task file says \"Statut : non démarrée\" (Status: not started). I'll update this to \"terminée\" (completed) and add the necessary information for subsequent tasks. The \"Notes pour les sessions suivantes\" (Notes for subsequent sessions) section already exists. I can add a short \"Notes\" or update the existing notes to reflect the completion. The instruction says: \"Mets à jour son statut ainsi que les informations nécessaires aux tâches suivantes.\" (Update its status and the information necessary for subsequent tasks.)\n\nThe \"Notes pour les sessions suivantes\" section already exists in the file (part of the original task description — it's already written as part of the template). I should update the status line to \"terminée\" and add a short \"Résultat\" (Result) section documenting what was implemented (files, function signatures, behavior), so that T06/T07/T10 can understand it.\n\nLet's update the following:\n1. `tasks/05-solveur-unicite.md` — status → terminée, add a summary of the implementation.\n2. `tasks/README.md` — change the T05 row to terminée (completed).\n\nAfter that, commit with the message `T05: solveur d'unicité (4 résultats)`.\n\nLet's do the edits.",
+          "native": {
+            "reasoningField": "reasoning"
+          },
+          "time": {
+            "created": 1797059821870,
+            "completed": 1797059850704
+          }
+        },
+        {
+          "type": "text",
+          "text": "All 98 tests pass, lint and build are clean. Now let me update the task status and the README index:"
+        },
+        {
+          "type": "tool",
+          "id": "call_v1y7a4bt",
+          "name": "edit",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "path": "tasks/05-solveur-unicite.md",
+              "oldString": "# T05 — Solveur d'unicité (4 résultats)\n\n**Statut :** non démarrée",
+              "newString": "# T05 — Solveur d'unicité (4 résultats)\n\n**Statut :** terminée"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Edited tasks/05-solveur-unicite.md (1 replacement)"
+              }
+            ],
+            "metadata": {
+              "files": [
+                {
+                  "file": "tasks/05-solveur-unicite.md",
+                  "patch": "Index: tasks/05-solveur-unicite.md\n===================================================================\n--- tasks/05-solveur-unicite.md\n+++ tasks/05-solveur-unicite.md\n@@ -1,7 +1,7 @@\n # T05 — Solveur d'unicité (4 résultats)\n \n-**Statut :** non démarrée\n+**Statut :** terminée\n \n ## Contexte du projet\n \n « Sudoku Studio » (écran « Vérifier ») doit déterminer si un Sudoku possède une\n",
+                  "status": "modified",
+                  "additions": 1,
+                  "deletions": 1
+                }
+              ],
+              "truncated": false
+            }
+          },
+          "time": {
+            "created": 1797059845891,
+            "ran": 1797059850707,
+            "completed": 1797059850719
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_qgj0pth4",
+          "name": "edit",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "path": "tasks/README.md",
+              "oldString": "| T05 | Solveur d'unicité (4 résultats) | T03 | non démarrée |",
+              "newString": "| T05 | Solveur d'unicité (4 résultats) | T03 | terminée |"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Edited tasks/README.md (1 replacement)"
+              }
+            ],
+            "metadata": {
+              "files": [
+                {
+                  "file": "tasks/README.md",
+                  "patch": "Index: tasks/README.md\n===================================================================\n--- tasks/README.md\n+++ tasks/README.md\n@@ -51,9 +51,9 @@\n | T01 | Squelette du projet (Vite + React + TS) | — | terminée |\n | T02 | Modèle Sudoku et validation | T01 | terminée |\n | T03 | Dancing Links — cœur (récursif + non récursif) | T02 | terminée |\n | T04 | Dancing Links parallèle non récursif | T03 | terminée |\n-| T05 | Solveur d'unicité (4 résultats) | T03 | non démarrée |\n+| T05 | Solveur d'unicité (4 résultats) | T03 | terminée |\n | T06 | Générateur de grilles et données prédéfinies | T03, T05 | non démarrée |\n | T07 | Couche web workers | T03, T04, T05 | non démarrée |\n | T08 | Écran « Jouer » | T02, T06 | non démarrée |\n | T09 | Écran « Résoudre » | T03, T04, T06, T07 | non démarrée |\n",
+                  "status": "modified",
+                  "additions": 1,
+                  "deletions": 1
+                }
+              ],
+              "truncated": false
+            }
+          },
+          "time": {
+            "created": 1797059850652,
+            "ran": 1797059850709,
+            "completed": 1797059850717
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "c2d5436ddd4e347f6a198ff76ee1332f11ace5a1",
+        "end": "0679aefb5cda0aff3d29587b9b657d2381bafd4c",
+        "files": [
+          "tasks/05-solveur-unicite.md",
+          "tasks/README.md"
+        ]
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 286,
+        "output": 619,
+        "reasoning": 0,
+        "cache": {
+          "read": 41386,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_2691d320c001GUok4l4SIaFs3d",
+      "time": {
+        "created": 1797059850768,
+        "firstToken": 1797059851261,
+        "streamed": 1797059886866,
+        "completed": 1797059886907
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "qwen38-local:64k",
+        "providerID": "Ollama",
+        "variant": "medium"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "Next, I'll add a \"Résultat\" (Result) section at the end of the task file, containing the information needed for subsequent tasks (T06, T07, T10). I'll append it after the \"Notes pour les sessions suivantes\" (Notes for the next sessions) section, or update that section. The existing notes section is as follows:\n\n```\n## Notes pour les sessions suivantes\n\n- Ce solveur est utilisé par l'écran « Vérifier » (T10) via un web worker (T07).\n- Le générateur de grilles (T06) utilise ce solveur pour vérifier l'unicité lors\n  de la suppression des indices.\n```\n\nI'll add a \"## Résultat\" section right after the title/status, or add it at the end. I think it would be best to add it right after the status, before the Contexte section, or to append it at the end of the file. Let's go with appending it at the end of the file, after the notes section.",
+          "native": {
+            "reasoningField": "reasoning"
+          },
+          "time": {
+            "created": 1797059851262,
+            "completed": 1797059886861
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_iuof2vls",
+          "name": "edit",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "path": "tasks/05-solveur-unicite.md",
+              "oldString": "## Notes pour les sessions suivantes\n\n- Ce solveur est utilisé par l'écran « Vérifier » (T10) via un web worker (T07).\n- Le générateur de grilles (T06) utilise ce solveur pour vérifier l'unicité lors\n  de la suppression des indices.",
+              "newString": "## Notes pour les sessions suivantes\n\n- Ce solveur est utilisé par l'écran « Vérifier » (T10) via un web worker (T07).\n- Le générateur de grilles (T06) utilise ce solveur pour vérifier l'unicité lors\n  de la suppression des indices.\n\n## Résultat (T05)\n\n**Implémentation** (`src/engine/uniqueness.ts`, testé dans\n`src/engine/uniqueness.test.ts` — 9 tests) :\n\n- `checkUniqueness(grid, size, opts?)` :\n  1. `hasConflicts(grid, size)` → `'invalid'` (statistiques nulle, pas de\n     recherche).\n  2. `solveSudokuIterative(grid, size, { ...opts, maxSolutions: 2 })` — la\n     recherche est toujours limitée à 2 solutions ; le temps mesuré couvre les\n     étapes 2 et 3.\n  3. Mapping du statut : `'cancelled'` → `cancelled` (solutions nulle, jamais\n     interprété comme absence de solution ni d'unicité) ; `'no-solution'` →\n     `no-solution` ; 1 solution → `unique` ; 2 solutions → `multiple` avec\n     `differences` = indices (0..N²-1) des cellules où les deux solutions\n     diffèrent.\n- `maxSolutions` est forcé à 2 (ignorer la valeur passée via `opts`) : la\n  sémantique de l'unicité exige toujours « s'arrêter à la 2e solution ».\n- Note : une grille sans solution peut épuiser la recherche avec\n  `candidatesExplored === 0` (cellule vide sans candidat possible) ; le\n  résultat reste `'no-solution'`."
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Edited tasks/05-solveur-unicite.md (1 replacement)"
+              }
+            ],
+            "metadata": {
+              "files": [
+                {
+                  "file": "tasks/05-solveur-unicite.md",
+                  "patch": "Index: tasks/05-solveur-unicite.md\n===================================================================\n--- tasks/05-solveur-unicite.md\n+++ tasks/05-solveur-unicite.md\n@@ -137,4 +137,26 @@\n \n - Ce solveur est utilisé par l'écran « Vérifier » (T10) via un web worker (T07).\n - Le générateur de grilles (T06) utilise ce solveur pour vérifier l'unicité lors\n   de la suppression des indices.\n+\n+## Résultat (T05)\n+\n+**Implémentation** (`src/engine/uniqueness.ts`, testé dans\n+`src/engine/uniqueness.test.ts` — 9 tests) :\n+\n+- `checkUniqueness(grid, size, opts?)` :\n+  1. `hasConflicts(grid, size)` → `'invalid'` (statistiques nulle, pas de\n+     recherche).\n+  2. `solveSudokuIterative(grid, size, { ...opts, maxSolutions: 2 })` — la\n+     recherche est toujours limitée à 2 solutions ; le temps mesuré couvre les\n+     étapes 2 et 3.\n+  3. Mapping du statut : `'cancelled'` → `cancelled` (solutions nulle, jamais\n+     interprété comme absence de solution ni d'unicité) ; `'no-solution'` →\n+     `no-solution` ; 1 solution → `unique` ; 2 solutions → `multiple` avec\n+     `differences` = indices (0..N²-1) des cellules où les deux solutions\n+     diffèrent.\n+- `maxSolutions` est forcé à 2 (ignorer la valeur passée via `opts`) : la\n+  sémantique de l'unicité exige toujours « s'arrêter à la 2e solution ».\n+- Note : une grille sans solution peut épuiser la recherche avec\n+  `candidatesExplored === 0` (cellule vide sans candidat possible) ; le\n+  résultat reste `'no-solution'`.\n",
+                  "status": "modified",
+                  "additions": 22,
+                  "deletions": 0
+                }
+              ],
+              "truncated": false
+            }
+          },
+          "time": {
+            "created": 1797059886811,
+            "ran": 1797059886864,
+            "completed": 1797059886870
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "0679aefb5cda0aff3d29587b9b657d2381bafd4c",
+        "end": "bdd4f86a672fbac6fab5b0a439320046f3019967",
+        "files": [
+          "tasks/05-solveur-unicite.md"
+        ]
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 46,
+        "output": 755,
+        "reasoning": 0,
+        "cache": {
+          "read": 42290,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_2691dbf49001TrilWXZTFn51z6",
+      "time": {
+        "created": 1797059886927,
+        "firstToken": 1797059887432,
+        "streamed": 1797059892586,
+        "completed": 1797059892627
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "qwen38-local:64k",
+        "providerID": "Ollama",
+        "variant": "medium"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "Next, I'll commit. According to the README: `git add -A && git commit -m \"T05: solveur d'unicité (4 résultats)\"`.",
+          "native": {
+            "reasoningField": "reasoning"
+          },
+          "time": {
+            "created": 1797059887433,
+            "completed": 1797059892581
+          }
+        },
+        {
+          "type": "text",
+          "text": "Now let me commit:"
+        },
+        {
+          "type": "tool",
+          "id": "call_bbo0swi8",
+          "name": "shell",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "command": "git add -A && git commit -m \"T05: solveur d'unicité (4 résultats)\" && git log --oneline -3 && git status"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[task_based_prompt f66c2f8] T05: solveur d'unicité (4 résultats)\n 4 files changed, 272 insertions(+), 2 deletions(-)\n create mode 100644 src/engine/uniqueness.test.ts\n create mode 100644 src/engine/uniqueness.ts\nf66c2f8 T05: solveur d'unicité (4 résultats)\n4245596 T04: Dancing Links parallèle non récursif\nca1827e T03: Dancing Links cœur (récursif + non récursif)\nOn branch task_based_prompt\nnothing to commit, working tree clean\n"
+              }
+            ],
+            "metadata": {
+              "status": "completed",
+              "truncated": false,
+              "exit": 0
+            }
+          },
+          "time": {
+            "created": 1797059892528,
+            "ran": 1797059892584,
+            "completed": 1797059892616
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "bdd4f86a672fbac6fab5b0a439320046f3019967",
+        "end": "bdd4f86a672fbac6fab5b0a439320046f3019967",
+        "files": []
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 32,
+        "output": 106,
+        "reasoning": 0,
+        "cache": {
+          "read": 43090,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_2691dd5a6001uhUZeEPLdc1k53",
+      "time": {
+        "created": 1797059892653,
+        "firstToken": 1797059893470,
+        "streamed": 1797059926456,
+        "completed": 1797059926464
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "qwen38-local:64k",
+        "providerID": "Ollama",
+        "variant": "medium"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "The task is complete:\n\n1. ✅ Implemented `src/engine/uniqueness.ts` with the exact API requested (`UniquenessResult`, `UniquenessStats`, `UniquenessOutcome`, `checkUniqueness`).\n2. ✅ Used `solveSudokuIterative` with `maxSolutions: 2` (no reimplementation of the search loop).\n3. ✅ All 4 results + cancellation are handled.\n4. ✅ Created `src/engine/uniqueness.test.ts` with all the required tests (9 tests, all passing).\n5. ✅ All 98 tests pass, lint is clean, build is clean.\n6. ✅ Updated the task status in the task file and the README index.\n7. ✅ Committed with the message \"T05: solveur d'unicité (4 résultats)\".\n\nNow, I'll explicitly state that the task is complete and stop here.",
+          "native": {
+            "reasoningField": "reasoning"
+          },
+          "time": {
+            "created": 1797059893471,
+            "completed": 1797059926453
+          }
+        },
+        {
+          "type": "text",
+          "text": "**T05 — Solveur d'unicité (4 résultats) : tâche terminée.** ✅\n\n## Ce qui a été fait\n\n**Implémentation** — `src/engine/uniqueness.ts` :\n- `checkUniqueness(grid, size, opts?)` expose exactement l'API demandée (`UniquenessResult`, `UniquenessStats`, `UniquenessOutcome`).\n- Étape 1 : `hasConflicts(grid, size)` → `'invalid'` sans recherche.\n- Étapes 2+3 : une seule appel à `solveSudokuIterative` avec `maxSolutions: 2` (forcé, la valeur passe via `opts` est ignorée) — la boucle de recherche n'est pas réimplémentée, et le temps mesuré couvre les deux étapes.\n- Mapping des résultats : `'cancelled'` → `cancelled` (solutions nulle, jamais interprété comme absence de solution ni d'unicité), `'no-solution'`, `'unique'` (1 solution), `'multiple'` (2 solutions + `differences` = indices 0..N²-1 des cellules différentes).\n\n**Tests** — `src/engine/uniqueness.test.ts` (9 tests) : les 4 résultats + annulation avec les grilles 4×4 précises de la tâche, grille complète valide → unique, pour « multiple » les deux solutions sont valides (`isValidGrid`), distinctes, et `differences` correspond exactement aux cellules qui diffèrent, plus un test vérifiant que la recherche s'arrête dès la 2e solution (`candidatesExplored` < recherche complète à 4 solutions), et que les statistiques sont renvoyées.\n\n**Validation** :\n- `npm test` : 98/98 tests passants\n- `npm run lint` : clean\n- `npm run build` : clean\n\n**Mise à jour du suivi** : statut « terminée » dans `tasks/05-solveur-unicite.md` (avec section « Résultat » destinée à T06/T07/T10) et dans le tableau de `tasks/README.md`.\n\n**Commit** : `f66c2f8 — T05: solveur d'unicité (4 résultats)` (arborescence propre).\n\nJ'arrête ici sans démarrer la tâche suivante (T06)."
+        }
+      ],
+      "snapshot": {
+        "start": "bdd4f86a672fbac6fab5b0a439320046f3019967",
+        "end": "bdd4f86a672fbac6fab5b0a439320046f3019967",
+        "files": []
+      },
+      "finish": "stop",
+      "rawFinish": "stop",
+      "cost": 0,
+      "tokens": {
+        "input": 176,
+        "output": 711,
+        "reasoning": 0,
+        "cache": {
+          "read": 43227,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_2691e59c4001AYM0yHpyA5w1va",
+      "time": {
+        "created": 1797059926468
+      },
+      "type": "idle",
+      "outcome": "succeeded"
+    }
+  ]
+}
