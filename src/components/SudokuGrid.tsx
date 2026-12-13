@@ -44,6 +44,11 @@ export interface SudokuGridProps {
    */
   conflicts?: Set<number>
   /**
+   * Indices des cases à mettre en évidence (différences entre deux solutions,
+   * écran « Vérifier »). Si omis, aucune case n'est mise en évidence.
+   */
+  highlights?: Set<number>
+  /**
    * Mode lecture seule : aucune sélection ni modification possible
    * (affichage de solutions, écrans « Résoudre » / « Vérifier »).
    */
@@ -58,12 +63,14 @@ export default function SudokuGrid({
   onSelect,
   onChange,
   conflicts,
+  highlights,
   readonly,
 }: SudokuGridProps) {
   const R = regionSize(size)
   // Le calcul est trivial pour N ≤ 25 ; la prop `conflicts` (lorsqu'elle est
   // fournie) permet de le partager avec l'écran parent.
   const conflictSet = conflicts ?? cellsInConflict(grid, size)
+  const highlightSet = highlights ?? new Set<number>()
 
   const isGiven = (index: number) => given?.[index] ?? false
 
@@ -130,6 +137,7 @@ export default function SudokuGrid({
           isGivenCell ? 'sudoku-cell--given' : '',
           selected === index ? 'sudoku-cell--selected' : '',
           conflictSet.has(index) ? 'sudoku-cell--error' : '',
+          highlightSet.has(index) ? 'sudoku-cell--diff' : '',
           c + 1 < size && (c + 1) % R === 0 ? 'sudoku-cell--region-right' : '',
           r + 1 < size && (r + 1) % R === 0 ? 'sudoku-cell--region-bottom' : '',
         ].filter(Boolean)

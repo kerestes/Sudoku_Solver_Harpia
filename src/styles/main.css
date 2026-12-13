@@ -300,6 +300,14 @@ body {
   min-height: 1.6rem;
 }
 
+/* Cellules différentes entre deux solutions (écran « Vérifier »). */
+.sudoku-cell--diff {
+  background: rgb(245 165 36 / 0.25);
+  border-color: var(--warning);
+  color: var(--warning);
+  font-weight: 700;
+}
+
 /* ---------- Écran « Résoudre » ---------- */
 
 .solve-controls {
@@ -568,6 +576,87 @@ body {
 /* Grille large (16×16, 25×25) : largeur minimale pour des cases lisibles,
    avec défilement horizontal si nécessaire. */
 .solution-display__scroll .sudoku-grid--wide {
+  max-width: 100%;
+  min-width: 760px;
+  margin: 0;
+}
+
+/* ---------- Écran « Vérifier » ---------- */
+
+.verify-status {
+  min-height: 1.5rem;
+  margin: 1rem 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  font-size: 1rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.verify-status--success {
+  color: var(--success);
+}
+
+.verify-status--warning {
+  color: var(--warning);
+}
+
+.verify-status--error {
+  color: var(--error);
+}
+
+.verify-status--running {
+  color: var(--text-muted);
+}
+
+.verify-status__note,
+.verify-status__time {
+  color: var(--text-muted);
+  font-weight: 400;
+  font-size: 0.9rem;
+}
+
+/* Affichage côte à côte des deux solutions (différences en évidence). */
+
+.diff-view {
+  margin-bottom: 1.5rem;
+}
+
+.diff-view__title {
+  margin: 0 0 0.5rem;
+  font-size: 1.1rem;
+}
+
+.diff-view__scroll {
+  overflow-x: auto;
+}
+
+.diff-view__solutions {
+  display: flex;
+  justify-content: center;
+  gap: 1.5rem;
+}
+
+.diff-view__solution {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.diff-view__label {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+/* Grilles larges (16×16, 25×25) : largeur minimale pour des cases lisibles,
+   avec défilement horizontal si nécessaire. */
+.diff-view__scroll .sudoku-grid--wide {
   max-width: 100%;
   min-width: 760px;
   margin: 0;

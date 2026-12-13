@@ -1,6 +1,6 @@
 # T10 — Écran « Vérifier »
 
-**Statut :** non démarrée
+**Statut :** terminée
 
 ## Contexte du projet
 
@@ -85,17 +85,39 @@ différences mises en évidence.
 
 ## Critères d'acceptation
 
-- [ ] Les 3 méthodes de saisie fonctionnent.
-- [ ] Les 4 dimensions sont supportées.
-- [ ] Les 4 résultats sont correctement affichés.
-- [ ] Pour « solutions multiples », les 2 solutions et les différences sont
+- [x] Les 3 méthodes de saisie fonctionnent.
+- [x] Les 4 dimensions sont supportées.
+- [x] Les 4 résultats sont correctement affichés.
+- [x] Pour « solutions multiples », les 2 solutions et les différences sont
   affichées.
-- [ ] Le temps est affiché.
-- [ ] L'interrompre fonctionne et n'est pas interprété comme preuve.
-- [ ] Les tests passent ; le code est linté.
-- [ ] Commit : `T10: écran « Vérifier »`.
+- [x] Le temps est affiché.
+- [x] L'interrompre fonctionne et n'est pas interprété comme preuve.
+- [x] Les tests passent ; le code est linté.
+- [x] Commit : `T10: écran « Vérifier »`.
 
 ## Notes pour les sessions suivantes
 
 - L'écran « Vérifier » est le dernier écran à implémenter. T11 (intégration)
   vérifie les 3 écrans ensemble.
+
+- **Implémentation** : `VerifyScreen` réutilise `GridInput` (T09) et
+  `SudokuGrid` (T08) et lance `SolverRunner.run({ algorithm: 'uniqueness',
+  grid, size })` (moteur `checkUniqueness`, T05). Les résultats sont affichés
+  via `UniquenessResult` (message + couleur + temps via `formatDuration`) et
+  `SolutionDiffView` (2 grilles côte à côte, cases différentes surlignées en
+  orange via la classe `sudoku-cell--diff`). Pour « invalide », les cellules
+  en conflit sont surlignées en rouge sur la grille saisie.
+
+- **Extensions rétrocompatibles** : `SudokuGrid` a reçu la prop optionnelle
+  `highlights?: Set<number>` (classe `sudoku-cell--diff`) ; `SolutionDisplay`
+  la prop optionnelle `conflicts?: Set<number>` (passée à `SudokuGrid`).
+
+- **Test d'intégration T11** : les tests de l'écran utilisent un `FakeWorker`
+  (mesure du pattern de `SolveScreen.test.tsx`). Vérifier dans un vrai
+  navigateur :
+  - grilles à solution unique : les grilles prédéfinies (`loadPuzzles`) ;
+  - grille à solutions multiples : `1234341200000000` (4×4, 4 solutions ;
+    les deux renvoyées : `1234341221434321` et `1234341223414123`,
+    différences aux indices 9, 11, 13, 15) ;
+  - grille sans solution : `1230341041202304` (4×4) ;
+  - grille invalide : `1134341223414123` (4×4, conflit en ligne 0).

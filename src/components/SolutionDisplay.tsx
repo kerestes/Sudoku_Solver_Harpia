@@ -18,13 +18,15 @@ export interface SolutionDisplayProps {
   size: SudokuSize
   /** Cases initiales de l'indice, tableau booléen de longueur N². */
   given?: boolean[]
+  /** Indices des cases en conflit (affichées en rouge, écran « Vérifier »). */
+  conflicts?: Set<number>
 }
 
-export default function SolutionDisplay({ grid, size, given }: SolutionDisplayProps) {
+export default function SolutionDisplay({ grid, size, given, conflicts }: SolutionDisplayProps) {
   return (
     <div className="solution-display">
       <div className="solution-display__scroll">
-        <SudokuGrid grid={grid} size={size} given={given} readonly />
+        <SudokuGrid grid={grid} size={size} given={given} conflicts={conflicts} readonly />
       </div>
     </div>
   )

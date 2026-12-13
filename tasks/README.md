@@ -57,7 +57,7 @@ Développer une application web **« Sudoku Studio »** comportant trois écrans
 | T07 | Couche web workers | T03, T04, T05 | terminée |
 | T08 | Écran « Jouer » | T02, T06 | terminée |
 | T09 | Écran « Résoudre » | T03, T04, T06, T07 | terminée |
-| T10 | Écran « Vérifier » | T05, T06, T07 | non démarrée |
+| T10 | Écran « Vérifier » | T05, T06, T07 | terminée |
 | T11 | Intégration, performances, polish, documentation | T08, T09, T10 | non démarrée |
 
 ## Décisions d'architecture (à respecter)
