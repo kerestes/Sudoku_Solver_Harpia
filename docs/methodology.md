@@ -66,8 +66,20 @@ library only; unit tests in `scripts/test_extract_session_metrics.py`):
   cache-write. This sum must not be described as "newly generated tokens".
 - **Tokens excluding cache reads** = input + output + reasoning.
 - **Recorded API cost**: `info.cost`; 0 for local Ollama inference.
-- **Tool calls / failures**: tool parts in assistant messages; failures
-  are parts with `state.status == "error"`.
+- **Tool calls / failures**: tool parts in assistant messages. The
+  legacy `tool_failure_count` (parts with `state.status == "error"`)
+  is retained unchanged; separately labelled breakdown metrics use
+  shell exit codes (`state.metadata.exit`, incl. 124 = timeout),
+  a labelled test/compile heuristic, aborted steps, and transport
+  failures. Limitation: an exit code alone cannot classify a failed
+  test vs. e.g. a no-match `grep`, and interrupted commands may leave
+  no completed tool part at all.
+- **Adjusted execution duration** is computed by the extractor from
+  the machine-readable `docs/*/time-adjustments.json` files
+  (session ID, interval, duration, reason, evidence reference,
+  exclusion flag), with overlapping intervals merged. It reconciles
+  exactly with the documented 9h53m40s (one-shot) and 20h45m23s
+  (task-based).
 - Session-level token totals are authoritative. The script also sums
   per-message counters and reports the difference
   (`session_minus_message_sum_discrepancy`); discrepancies are documented,

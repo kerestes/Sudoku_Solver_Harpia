@@ -1,0 +1,39 @@
+{
+  "classic9_recursive": {
+    "status": "solution",
+    "solution_matches_known": true
+  },
+  "classic9_iterative": {
+    "status": "solution",
+    "solution_matches_known": true
+  },
+  "classic9_uniqueness": {
+    "status": "unique"
+  },
+  "empty9_uniqueness": {
+    "status": "multiple",
+    "has_solution1": true,
+    "has_solution2": true
+  },
+  "invalid9_uniqueness": {
+    "status": "no-solution",
+    "expected_per_spec": "invalid"
+  },
+  "task_dataset_16x16_recursive": [
+    {
+      "difficulty": "facile",
+      "status": "solution",
+      "elapsed_ms": 0
+    },
+    {
+      "difficulty": "facile",
+      "status": "solution",
+      "elapsed_ms": 0
+    },
+    {
+      "difficulty": "facile",
+      "status": "solution",
+      "elapsed_ms": 1
+    }
+  ]
+}

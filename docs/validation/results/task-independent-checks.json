@@ -1,0 +1,36 @@
+{
+  "classic9": {
+    "solve_status": "solved",
+    "solve_solution_valid": true,
+    "solve_matches_known_solution": true,
+    "uniqueness_result": "unique"
+  },
+  "empty9": {
+    "solve_status": "solved",
+    "solve_solution_valid": true,
+    "solve_matches_known_solution": false,
+    "uniqueness_result": "multiple"
+  },
+  "predefined_datasets": {
+    "4": {
+      "puzzles": 10,
+      "matches_stored_solution": 10,
+      "classified_unique_by_snapshot_engine": 10
+    },
+    "9": {
+      "puzzles": 12,
+      "matches_stored_solution": 12,
+      "classified_unique_by_snapshot_engine": 12
+    },
+    "16": {
+      "puzzles": 12,
+      "matches_stored_solution": 12,
+      "classified_unique_by_snapshot_engine": 12
+    },
+    "25": {
+      "puzzles": 3,
+      "matches_stored_solution": 3,
+      "classified_unique_by_snapshot_engine": 3
+    }
+  }
+}

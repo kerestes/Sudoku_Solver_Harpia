@@ -17,6 +17,9 @@
       "end_utc": "2026-12-10T22:57:25.471000+00:00",
       "wall_clock_ms": 3428167,
       "wall_clock": "0h57m08s",
+      "adjusted_execution_ms": 3428167,
+      "adjusted_execution_duration": "0h57m08s",
+      "time_adjustments_applied": [],
       "assistant_message_count": 30,
       "user_message_count": 1,
       "synthetic_or_idle_message_count": 1,
@@ -30,6 +33,17 @@
         "write": 12
       },
       "tool_failure_count": 3,
+      "tool_failure_breakdown": {
+        "shell_nonzero_exit_count": 0,
+        "shell_exit_code_counts": {
+          "0": 6
+        },
+        "shell_timeout_exit_count": 0,
+        "shell_completed_without_exit_code_count": 0,
+        "test_or_compile_nonzero_exit_heuristic_count": 0,
+        "interrupted_step_count": 0,
+        "transport_failure_count": 0
+      },
       "tokens": {
         "input": 54059,
         "output": 68156,
@@ -77,6 +91,9 @@
       "end_utc": "2026-12-10T23:53:10.375000+00:00",
       "wall_clock_ms": 2851191,
       "wall_clock": "0h47m31s",
+      "adjusted_execution_ms": 2851191,
+      "adjusted_execution_duration": "0h47m31s",
+      "time_adjustments_applied": [],
       "assistant_message_count": 69,
       "user_message_count": 1,
       "synthetic_or_idle_message_count": 1,
@@ -89,6 +106,18 @@
         "write": 22
       },
       "tool_failure_count": 0,
+      "tool_failure_breakdown": {
+        "shell_nonzero_exit_count": 2,
+        "shell_exit_code_counts": {
+          "0": 54,
+          "1": 2
+        },
+        "shell_timeout_exit_count": 0,
+        "shell_completed_without_exit_code_count": 1,
+        "test_or_compile_nonzero_exit_heuristic_count": 2,
+        "interrupted_step_count": 0,
+        "transport_failure_count": 0
+      },
       "tokens": {
         "input": 40289,
         "output": 54262,
@@ -136,6 +165,9 @@
       "end_utc": "2026-12-11T06:56:12.638000+00:00",
       "wall_clock_ms": 2994287,
       "wall_clock": "0h49m54s",
+      "adjusted_execution_ms": 2994287,
+      "adjusted_execution_duration": "0h49m54s",
+      "time_adjustments_applied": [],
       "assistant_message_count": 22,
       "user_message_count": 1,
       "synthetic_or_idle_message_count": 1,
@@ -150,6 +182,17 @@
         "write": 6
       },
       "tool_failure_count": 0,
+      "tool_failure_breakdown": {
+        "shell_nonzero_exit_count": 0,
+        "shell_exit_code_counts": {
+          "0": 12
+        },
+        "shell_timeout_exit_count": 0,
+        "shell_completed_without_exit_code_count": 0,
+        "test_or_compile_nonzero_exit_heuristic_count": 0,
+        "interrupted_step_count": 0,
+        "transport_failure_count": 0
+      },
       "tokens": {
         "input": 33554,
         "output": 55008,
@@ -197,6 +240,28 @@
       "end_utc": "2026-12-11T22:40:05.996000+00:00",
       "wall_clock_ms": 15120909,
       "wall_clock": "4h12m01s",
+      "adjusted_execution_ms": 11080536,
+      "adjusted_execution_duration": "3h04m41s",
+      "time_adjustments_applied": [
+        {
+          "start": "2026-12-11T19:50:29.469+00:00",
+          "end": "2026-12-11T20:44:40.201+00:00",
+          "duration_ms": 3250732,
+          "duration": "0h54m11s",
+          "reason": "Blocked test execution: `npx vitest run src/engine/scratch.test.ts` hung after the assistant issued it at 19:50:29 UTC until the step was interrupted (abort completed 20:44:40 UTC).",
+          "evidence_reference": "docs/task_based_prompt/sessions/03-dancing-links.json messages 23 (completed 1797018629469) to 26 (completed 1797021880201); docs/task_based_prompt/incidents.md (T03)",
+          "excluded_from_adjusted_execution_time": true
+        },
+        {
+          "start": "2026-12-11T20:44:40.201+00:00",
+          "end": "2026-12-11T20:57:49.842+00:00",
+          "duration_ms": 789641,
+          "duration": "0h13m10s",
+          "reason": "Idle wait for the human corrective resume prompt after the interrupted step.",
+          "evidence_reference": "docs/task_based_prompt/sessions/03-dancing-links.json messages 26 (completed 1797021880201) to 28 (created 1797022669842); docs/original-prompt.md prompt 4",
+          "excluded_from_adjusted_execution_time": true
+        }
+      ],
       "assistant_message_count": 88,
       "user_message_count": 2,
       "synthetic_or_idle_message_count": 5,
@@ -209,6 +274,17 @@
         "write": 18
       },
       "tool_failure_count": 0,
+      "tool_failure_breakdown": {
+        "shell_nonzero_exit_count": 0,
+        "shell_exit_code_counts": {
+          "0": 44
+        },
+        "shell_timeout_exit_count": 0,
+        "shell_completed_without_exit_code_count": 2,
+        "test_or_compile_nonzero_exit_heuristic_count": 0,
+        "interrupted_step_count": 1,
+        "transport_failure_count": 0
+      },
       "tokens": {
         "input": 143333,
         "output": 162683,
@@ -262,6 +338,19 @@
       "end_utc": "2026-12-12T06:59:14.424000+00:00",
       "wall_clock_ms": 29603542,
       "wall_clock": "8h13m24s",
+      "adjusted_execution_ms": 13440843,
+      "adjusted_execution_duration": "3h44m01s",
+      "time_adjustments_applied": [
+        {
+          "start": "2026-12-12T02:29:51.725+00:00",
+          "end": "2026-12-12T06:59:14.424+00:00",
+          "duration_ms": 16162699,
+          "duration": "4h29m23s",
+          "reason": "Post-commit inactivity after connection failure (ECONNRESET) and reported Windows restart. The T04 commit and its reporting message completed before this interval; the only subsequent work was a short confirmation after the human's operational 'continue' message, which is not productive execution.",
+          "evidence_reference": "docs/task_based_prompt/sessions/04-concurrent-dancing-links.json messages 115 (completed 1797042591725) to 121 and info.time.updated 1797058754424; docs/task_based_prompt/incidents.md (T04)",
+          "excluded_from_adjusted_execution_time": true
+        }
+      ],
       "assistant_message_count": 113,
       "user_message_count": 2,
       "synthetic_or_idle_message_count": 8,
@@ -276,6 +365,18 @@
         "write": 20
       },
       "tool_failure_count": 1,
+      "tool_failure_breakdown": {
+        "shell_nonzero_exit_count": 2,
+        "shell_exit_code_counts": {
+          "0": 52,
+          "1": 2
+        },
+        "shell_timeout_exit_count": 0,
+        "shell_completed_without_exit_code_count": 4,
+        "test_or_compile_nonzero_exit_heuristic_count": 1,
+        "interrupted_step_count": 1,
+        "transport_failure_count": 1
+      },
       "tokens": {
         "input": 153622,
         "output": 177788,
@@ -334,6 +435,9 @@
       "end_utc": "2026-12-12T07:18:46.464000+00:00",
       "wall_clock_ms": 750983,
       "wall_clock": "0h12m31s",
+      "adjusted_execution_ms": 750983,
+      "adjusted_execution_duration": "0h12m31s",
+      "time_adjustments_applied": [],
       "assistant_message_count": 16,
       "user_message_count": 1,
       "synthetic_or_idle_message_count": 1,
@@ -347,6 +451,17 @@
         "write": 2
       },
       "tool_failure_count": 0,
+      "tool_failure_breakdown": {
+        "shell_nonzero_exit_count": 0,
+        "shell_exit_code_counts": {
+          "0": 5
+        },
+        "shell_timeout_exit_count": 0,
+        "shell_completed_without_exit_code_count": 0,
+        "test_or_compile_nonzero_exit_heuristic_count": 0,
+        "interrupted_step_count": 0,
+        "transport_failure_count": 0
+      },
       "tokens": {
         "input": 31303,
         "output": 16025,
@@ -394,6 +509,9 @@
       "end_utc": "2026-12-12T11:55:18.948000+00:00",
       "wall_clock_ms": 14496850,
       "wall_clock": "4h01m37s",
+      "adjusted_execution_ms": 14496850,
+      "adjusted_execution_duration": "4h01m37s",
+      "time_adjustments_applied": [],
       "assistant_message_count": 98,
       "user_message_count": 2,
       "synthetic_or_idle_message_count": 11,
@@ -406,6 +524,17 @@
         "write": 23
       },
       "tool_failure_count": 0,
+      "tool_failure_breakdown": {
+        "shell_nonzero_exit_count": 0,
+        "shell_exit_code_counts": {
+          "0": 31
+        },
+        "shell_timeout_exit_count": 0,
+        "shell_completed_without_exit_code_count": 11,
+        "test_or_compile_nonzero_exit_heuristic_count": 0,
+        "interrupted_step_count": 1,
+        "transport_failure_count": 0
+      },
       "tokens": {
         "input": 164894,
         "output": 183700,
@@ -459,6 +588,9 @@
       "end_utc": "2026-12-12T16:13:09.395000+00:00",
       "wall_clock_ms": 9297911,
       "wall_clock": "2h34m58s",
+      "adjusted_execution_ms": 9297911,
+      "adjusted_execution_duration": "2h34m58s",
+      "time_adjustments_applied": [],
       "assistant_message_count": 90,
       "user_message_count": 1,
       "synthetic_or_idle_message_count": 2,
@@ -472,6 +604,18 @@
         "write": 9
       },
       "tool_failure_count": 1,
+      "tool_failure_breakdown": {
+        "shell_nonzero_exit_count": 3,
+        "shell_exit_code_counts": {
+          "0": 29,
+          "1": 3
+        },
+        "shell_timeout_exit_count": 0,
+        "shell_completed_without_exit_code_count": 0,
+        "test_or_compile_nonzero_exit_heuristic_count": 2,
+        "interrupted_step_count": 0,
+        "transport_failure_count": 0
+      },
       "tokens": {
         "input": 136032,
         "output": 123897,
@@ -519,6 +663,9 @@
       "end_utc": "2026-12-12T18:40:28.017000+00:00",
       "wall_clock_ms": 3956752,
       "wall_clock": "1h05m57s",
+      "adjusted_execution_ms": 3956752,
+      "adjusted_execution_duration": "1h05m57s",
+      "time_adjustments_applied": [],
       "assistant_message_count": 79,
       "user_message_count": 1,
       "synthetic_or_idle_message_count": 1,
@@ -531,6 +678,19 @@
         "write": 7
       },
       "tool_failure_count": 2,
+      "tool_failure_breakdown": {
+        "shell_nonzero_exit_count": 5,
+        "shell_exit_code_counts": {
+          "0": 46,
+          "1": 3,
+          "2": 2
+        },
+        "shell_timeout_exit_count": 0,
+        "shell_completed_without_exit_code_count": 0,
+        "test_or_compile_nonzero_exit_heuristic_count": 2,
+        "interrupted_step_count": 0,
+        "transport_failure_count": 0
+      },
       "tokens": {
         "input": 43893,
         "output": 64144,
@@ -578,6 +738,9 @@
       "end_utc": "2026-12-12T21:15:49.368000+00:00",
       "wall_clock_ms": 5494944,
       "wall_clock": "1h31m35s",
+      "adjusted_execution_ms": 5494944,
+      "adjusted_execution_duration": "1h31m35s",
+      "time_adjustments_applied": [],
       "assistant_message_count": 90,
       "user_message_count": 1,
       "synthetic_or_idle_message_count": 3,
@@ -591,6 +754,18 @@
         "write": 9
       },
       "tool_failure_count": 0,
+      "tool_failure_breakdown": {
+        "shell_nonzero_exit_count": 1,
+        "shell_exit_code_counts": {
+          "0": 31,
+          "1": 1
+        },
+        "shell_timeout_exit_count": 0,
+        "shell_completed_without_exit_code_count": 0,
+        "test_or_compile_nonzero_exit_heuristic_count": 0,
+        "interrupted_step_count": 0,
+        "transport_failure_count": 0
+      },
       "tokens": {
         "input": 148954,
         "output": 74592,
@@ -638,6 +813,9 @@
       "end_utc": "2026-12-12T22:33:04.309000+00:00",
       "wall_clock_ms": 2317249,
       "wall_clock": "0h38m37s",
+      "adjusted_execution_ms": 2317249,
+      "adjusted_execution_duration": "0h38m37s",
+      "time_adjustments_applied": [],
       "assistant_message_count": 42,
       "user_message_count": 1,
       "synthetic_or_idle_message_count": 1,
@@ -651,6 +829,17 @@
         "write": 4
       },
       "tool_failure_count": 0,
+      "tool_failure_breakdown": {
+        "shell_nonzero_exit_count": 0,
+        "shell_exit_code_counts": {
+          "0": 17
+        },
+        "shell_timeout_exit_count": 0,
+        "shell_completed_without_exit_code_count": 0,
+        "test_or_compile_nonzero_exit_heuristic_count": 0,
+        "interrupted_step_count": 0,
+        "transport_failure_count": 0
+      },
       "tokens": {
         "input": 57141,
         "output": 35501,
@@ -698,6 +887,9 @@
       "end_utc": "2026-12-13T09:12:05.600000+00:00",
       "wall_clock_ms": 4612902,
       "wall_clock": "1h16m53s",
+      "adjusted_execution_ms": 4612902,
+      "adjusted_execution_duration": "1h16m53s",
+      "time_adjustments_applied": [],
       "assistant_message_count": 60,
       "user_message_count": 1,
       "synthetic_or_idle_message_count": 2,
@@ -711,6 +903,17 @@
         "write": 3
       },
       "tool_failure_count": 0,
+      "tool_failure_breakdown": {
+        "shell_nonzero_exit_count": 0,
+        "shell_exit_code_counts": {
+          "0": 31
+        },
+        "shell_timeout_exit_count": 0,
+        "shell_completed_without_exit_code_count": 0,
+        "test_or_compile_nonzero_exit_heuristic_count": 0,
+        "interrupted_step_count": 0,
+        "transport_failure_count": 0
+      },
       "tokens": {
         "input": 218232,
         "output": 41662,
@@ -756,7 +959,17 @@
     "recorded_api_cost_usd": 0,
     "tool_call_count": 993,
     "tool_failure_count": 7,
+    "tool_failure_breakdown_totals": {
+      "shell_nonzero_exit_count": 13,
+      "shell_timeout_exit_count": 0,
+      "shell_completed_without_exit_code_count": 18,
+      "test_or_compile_nonzero_exit_heuristic_count": 7,
+      "interrupted_step_count": 3,
+      "transport_failure_count": 1
+    },
     "wall_clock_ms_sum_of_sessions": 94925687,
-    "wall_clock_sum_of_sessions": "26h22m06s"
+    "wall_clock_sum_of_sessions": "26h22m06s",
+    "adjusted_execution_ms_sum_of_sessions": 74722615,
+    "adjusted_execution_sum_of_sessions": "20h45m23s"
   }
 }

@@ -1,0 +1,37 @@
+{
+  "experiment": "task_based_prompt",
+  "accounting_policy": "Adjusted execution duration per session = wall-clock minus explicitly documented external interruptions/inactive periods only (T03 blocked command and idle wait for the human resume prompt; T04 post-commit restart inactivity). Time spent on failed attempts, debugging, and scope overrun is never removed. See docs/methodology.md and docs/task_based_prompt/incidents.md.",
+  "sessions": [
+    {
+      "session_id": "ses_d99a33cacffeFq48h2s9nqxbRO",
+      "adjustments": [
+        {
+          "start": "2026-12-11T19:50:29.469+00:00",
+          "end": "2026-12-11T20:44:40.201+00:00",
+          "reason": "Blocked test execution: `npx vitest run src/engine/scratch.test.ts` hung after the assistant issued it at 19:50:29 UTC until the step was interrupted (abort completed 20:44:40 UTC).",
+          "evidence_reference": "docs/task_based_prompt/sessions/03-dancing-links.json messages 23 (completed 1797018629469) to 26 (completed 1797021880201); docs/task_based_prompt/incidents.md (T03)",
+          "excluded_from_adjusted_execution_time": true
+        },
+        {
+          "start": "2026-12-11T20:44:40.201+00:00",
+          "end": "2026-12-11T20:57:49.842+00:00",
+          "reason": "Idle wait for the human corrective resume prompt after the interrupted step.",
+          "evidence_reference": "docs/task_based_prompt/sessions/03-dancing-links.json messages 26 (completed 1797021880201) to 28 (created 1797022669842); docs/original-prompt.md prompt 4",
+          "excluded_from_adjusted_execution_time": true
+        }
+      ]
+    },
+    {
+      "session_id": "ses_d98b73f7dffefjyAjaDoBJZCV0",
+      "adjustments": [
+        {
+          "start": "2026-12-12T02:29:51.725+00:00",
+          "end": "2026-12-12T06:59:14.424+00:00",
+          "reason": "Post-commit inactivity after connection failure (ECONNRESET) and reported Windows restart. The T04 commit and its reporting message completed before this interval; the only subsequent work was a short confirmation after the human's operational 'continue' message, which is not productive execution.",
+          "evidence_reference": "docs/task_based_prompt/sessions/04-concurrent-dancing-links.json messages 115 (completed 1797042591725) to 121 and info.time.updated 1797058754424; docs/task_based_prompt/incidents.md (T04)",
+          "excluded_from_adjusted_execution_time": true
+        }
+      ]
+    }
+  ]
+}

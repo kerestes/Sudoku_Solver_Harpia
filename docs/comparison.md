@@ -29,9 +29,13 @@ difference to task decomposition alone (see Limitations).
 
 - The one-shot run stopped at ~9h53m adjusted with no application;
   the task-based run delivered the full application at 20h45m adjusted
-  (2.1× the one-shot budget, 2.07× the original ~10 h target). Task
-  decomposition did not make development *faster*; it made it
-  *converge* (interpretation, subject to the intervention asymmetry).
+  (2.1× the one-shot budget, 2.07× the original ~10 h target). As an
+  observed outcome, the task-based run converged to a complete
+  deliverable while the one-shot run did not; it did not converge
+  *faster* (it used more time and tokens). Whether task decomposition
+  itself caused the convergence cannot be isolated in this design:
+  the task-based run also received two corrective human interventions
+  and more than double the execution budget (see Limitations).
 - Planning consumed 57m08s (4.6% of adjusted task-based time) and
   produced the 11-task decomposition that structured all later work.
 - Token cost per delivered screen is not meaningful for the one-shot

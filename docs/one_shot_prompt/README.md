@@ -60,6 +60,7 @@ cache-read unexplained by exported messages); session totals are used.
 
 ## Contents of this folder
 
+- `time-adjustments.json` — machine-readable adjusted-time intervals (consumed by the extractor)
 - `metrics.json` — machine-readable extraction (see `evidence/metrics-table.md`).
 - `evaluation.md` — independent functional/technical evaluation.
 - `incidents.md` — Windows restart, generation-limit termination, other interruptions.

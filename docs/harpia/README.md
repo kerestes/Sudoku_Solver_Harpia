@@ -31,3 +31,21 @@ Harpia column with the shared metric schema so results can be added
 consistently later. Evaluation findings from the retrospective
 one-shot/task-based review must not be disclosed to the Harpia
 implementation agent before its run.
+
+## Accounting for additional reviewer models
+
+The Harpia workflow may involve reviewer models in addition to the
+primary model. [`metrics-schema.json`](metrics-schema.json) (prepared
+before any run, all values empty) separates:
+
+- **primary model** consumption (the comparable agent),
+- **reviewer model(s)** consumption, listed individually,
+- **total workflow** consumption (never presented as primary-model cost),
+- sequential (additive) vs. overlapping (wall-clock union) execution time,
+- human intervention time, and governance/validation overhead.
+
+Using the same primary model and hardware does **not** imply equal
+total computational resources: reviewer calls, extra validation runs,
+and governance round-trips are additional work and must be counted
+separately. Any future claim about Harpia's efficiency must state
+which of these quantities it refers to.

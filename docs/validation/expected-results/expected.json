@@ -1,0 +1,15 @@
+{
+  "description": "Mathematically expected outcomes for ../datasets/inputs.json, independent of any implementation. Observed results are in ../results/; mismatches are findings, not edits to this file.",
+  "classic9": {
+    "solve": {"status": "solved", "solution_equals_known_unique_solution": true},
+    "uniqueness": {"result": "unique"}
+  },
+  "empty9": {
+    "solve": {"status": "solved", "solution_is_valid_complete_grid": true},
+    "uniqueness": {"result": "multiple", "two_distinct_valid_solutions": true}
+  },
+  "invalid9": {
+    "solve": {"status": "no-solution"},
+    "uniqueness": {"result": "invalid", "note": "The specification requires 'invalid' (contradictory givens) to be distinguished from 'no-solution' (valid givens, no completion)."}
+  }
+}

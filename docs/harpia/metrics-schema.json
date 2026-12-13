@@ -1,0 +1,24 @@
+{
+  "description": "Metrics schema for the future Harpia experiment, prepared before any Harpia run. All values are intentionally empty/null: the experiment has not started. This schema distinguishes primary-model consumption from reviewer-model and governance overhead, so total workflow cost is never conflated with primary-model cost. Using the same primary model and hardware does NOT imply equal total computational resources.",
+  "status": "not_started",
+  "sessions": [],
+  "primary_model": {"model_id": null, "provider_id": null, "variant": null, "tokens": {"input": null, "output": null, "reasoning": null, "cache_read": null, "cache_write": null}, "recorded_api_cost_usd": null},
+  "reviewer_models": [],
+  "workflow_totals": {
+    "primary_model_tokens": null,
+    "reviewer_model_tokens": null,
+    "total_workflow_tokens_accounted": null,
+    "recorded_api_cost_usd_total": null
+  },
+  "time_accounting": {
+    "sequential_execution_ms": null,
+    "overlapping_execution_ms": null,
+    "wall_clock_ms": null,
+    "adjusted_execution_ms": null,
+    "human_intervention_ms": null,
+    "governance_and_validation_overhead_ms": null,
+    "note": "Sequential sums count reviewer/primary time additively; overlapping (parallel) time counts wall-clock union. Both are reported; neither is hidden inside the other."
+  },
+  "human_interventions": {"corrective_count": null, "operational_count": null, "scope_clarifications": null},
+  "governance_overhead": {"review_rounds": null, "validation_runs": null, "tokens_attributed_to_governance": null}
+}

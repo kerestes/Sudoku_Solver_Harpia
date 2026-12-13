@@ -99,5 +99,6 @@ figure and the T04 endpoint definition). Message-level sums are
 
 ## Contents of this folder
 
-- `metrics.json`, `evaluation.md`, `incidents.md`, `sessions/`,
+- `metrics.json`, `time-adjustments.json` (machine-readable adjusted-time intervals),
+  `evaluation.md`, `incidents.md`, `sessions/`,
   `evidence/` (checksums + metrics table) — same layout as one-shot.

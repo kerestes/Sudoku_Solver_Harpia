@@ -104,15 +104,22 @@ external puzzle breaks that circle for 9×9 only.
 
 | Criterion | Status | Notes |
 |---|---|---|
-| Play 9×9/16×16, difficulties, unique predefined puzzles | Passed (9×9 independently sample-checked; 16×16 via engine-agreeing datasets) | Immutable clues/conflict/completion implemented |
-| Solve sizes 4–25, manual/predefined/file entry | Partially implemented | Entry modes implemented; invalid vs unsolvable conflated (obs. 8) |
-| Recursive DLX | Passed (tested cases) / Reported passed (suite) | Full hard-case proof not attempted |
-| Non-recursive DLX | Passed (tested cases) / Reported passed | Counters semantics caveat (obs. 4) |
-| Two independent opposite-order searches, loser cancelled | Partially implemented | Cooperative single thread (obs. 2); loser freed |
-| Performance comparison | Partially implemented | Winner-only stats for parallel (obs. 3); cleanup-inflated backtracks (obs. 4) |
-| Non-blocking UI | Reported passed | Worker/stepped execution implemented; integration tests bypass real workers (obs. 7) |
-| Cancellation ≠ no-solution | Failed (partial) | Cancel path correct, but worker *exceptions* become `no-solution` (obs. 5) |
-| Verify 4-way classification | Passed (independent checks V1–V4, V11) | Two-solution diff implemented |
+Evidence categories per `docs/validation/results/README.md`. Verdicts
+below are scoped: `Passed` is used only where the full criterion was
+independently tested; subset-tested criteria are `Partially implemented`
+with the tested subset stated.
+
+| Criterion | Verdict | Evidence |
+|---|---|---|
+| PL Play 9×9/16×16, difficulties, unique predefined puzzles | Partially implemented | Independent subset: classic 9×9 engine checks + snapshot predefined sets (`results/task-independent-checks.json`); UI play tested only by agent tests. Immutable clues/conflict/completion implemented (static inspection; agent screen tests) |
+| SO Solve sizes 4–25, manual/predefined/file entry | Partially implemented | Entry modes implemented (static); invalid vs unsolvable conflated in solve path (obs. 8) |
+| AL Recursive DLX | Partially implemented | Independent subset solved (classic 9×9, stored datasets); hard-case correctness not established |
+| AL Non-recursive DLX | Partially implemented | Same subset; counter-semantics caveat (obs. 4) |
+| AL Two independent opposite-order searches, loser cancelled | Partially implemented | Cooperative single thread (obs. 2, static + doc comment); loser freed (static) |
+| AL Performance comparison | Partially implemented | Winner-only stats for parallel (obs. 3, static); cleanup-inflated backtracks (obs. 4, static) |
+| UI Non-blocking execution | Reported passed | Worker/stepped execution implemented; integration tests bypass real workers (obs. 7) |
+| AL Cancellation ≠ no-solution | Failed (partial) | User cancellation handled correctly (agent tests + static), but this success does not extend to technical exceptions: worker *exceptions* become `no-solution` (obs. 5, static). Cancellation and exception handling are distinct criteria |
+| VE Verify 4-way classification | Partially implemented | Engine-level independent subset V1–V4/V11 passed (`results/task-independent-checks.json`); two-solution diff UI not browser-validated |
 | Repeated executions | Reported passed | New worker per run by design |
 | Navigation/grid-replacement races | Partially implemented | Grid change handled with a race caveat; navigation not cleaned up (obs. 6) |
 | Usability/accessibility | Not tested (static only) | Semantic tabs/labels present in `App.tsx` |

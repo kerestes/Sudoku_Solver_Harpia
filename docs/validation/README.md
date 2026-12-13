@@ -42,6 +42,35 @@ implementation agent.
 | V11 | Empty grid | A valid complete grid reported (solve); `multiple` (verify) |
 | V12 | Already-complete valid grid | Solved/trivially unique without search pathology |
 
+## Archived evidence
+
+- `datasets/inputs.json` — exact inputs of the independent harnesses
+  (external classic 9×9 with known solution; empty and invalid cases).
+- `datasets/external-benchmarks.json` — difficult external benchmarks:
+  the evaluator's reported manual results (16×16 with 55 clues:
+  recursive 310 ms / iterative 579 ms / cooperative parallel 1,140 ms;
+  Everest 9×9 ≈ 5 ms; difficult 25×25 interrupted after 135 s with
+  16,036,965 reported candidates). Their exact grids are **pending
+  supply by the human evaluator** and are recorded as
+  `reported_manual_result_pending_archival`; no grid was invented.
+- `expected-results/expected.json` — mathematically expected outcomes,
+  fixed independently of any implementation.
+- `scripts/` — the retrospective independent harnesses
+  (`task-independent-checks.mts`, `oneshot-independent-checks.mts`).
+- `results/` — observed outputs with the full reproduction record and
+  the evidence-category taxonomy (agent-generated tests, re-execution,
+  independent acceptance tests, static inspection, manual browser
+  validation). Static inspection is never classified as runtime
+  verification.
+
+> **Isolation:** the scripts, expected results, and evaluation
+> findings in this folder are post-hoc retrospective material. They
+> must not be exposed to the future Harpia implementation agent
+> before/during its run.
+
 Statuses used in the acceptance matrix:
-`Passed` (independently verified) · `Reported passed` (agent tests only)
-· `Partially implemented` · `Failed` · `Not implemented` · `Not tested`.
+`Passed` (independently verified for the stated scope) ·
+`Reported passed` (agent tests only) · `Partially implemented` ·
+`Failed` · `Not implemented` · `Not tested`. A criterion is never
+marked fully `Passed` when only a subset of its dimensions/scenarios
+was independently tested; the tested subset is stated.

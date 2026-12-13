@@ -1,0 +1,14 @@
+{
+  "experiment": "one_shot_prompt",
+  "session_id": "ses_da3963ee4ffeD5aoXW87hQtR50",
+  "accounting_policy": "Adjusted execution duration = session wall-clock duration minus explicitly documented external interruptions/inactive periods only. See docs/methodology.md and docs/one_shot_prompt/incidents.md.",
+  "adjustments": [
+    {
+      "start": "2026-12-10T02:47:07.210+00:00",
+      "end": "2026-12-10T05:42:18.689+00:00",
+      "reason": "Windows restart during execution: connectivity lost (ECONNRESET) until the OpenCode server was reachable again; the session resumed autonomously. Historical record attributes the restart to a planned TrustedInstaller OS update (Event ID 1074); the session export itself proves the failure and the gap.",
+      "evidence_reference": "docs/one_shot_prompt/sessions/00-one-shot.json messages 154 (completed 1796870827210) to 155 (created 1796881338689); docs/one_shot_prompt/incidents.md section 1",
+      "excluded_from_adjusted_execution_time": true
+    }
+  ]
+}

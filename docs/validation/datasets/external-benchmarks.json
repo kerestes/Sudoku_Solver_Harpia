@@ -1,0 +1,52 @@
+{
+  "description": "External difficult-puzzle benchmarks with known mathematical outcomes. The three entries below are reported manual observations by the human evaluator on the task-based implementation; their exact grids and screenshots are to be supplied separately by the human evaluator and archived here. No grid has been invented or substituted. Entries with grid=null are PENDING_EVIDENCE and must not be used as reproducible benchmarks until the grids are archived.",
+  "entries": [
+    {
+      "id": "reported-16x16-55-clues",
+      "size": 16,
+      "clues_reported": 55,
+      "grid": null,
+      "grid_status": "pending_supply_by_human_evaluator",
+      "expected_outcome": "solved (unique solution assumed; to be confirmed against the archived grid)",
+      "reported_observations": {
+        "source": "human evaluator manual run on task-based implementation",
+        "evidence_status": "reported_manual_result_pending_archival",
+        "recursive_ms": 310,
+        "iterative_ms": 579,
+        "cooperative_parallel_ms": 1140
+      }
+    },
+    {
+      "id": "reported-everest-9x9",
+      "size": 9,
+      "name_reported": "Everest",
+      "grid": null,
+      "grid_status": "pending_supply_by_human_evaluator",
+      "expected_outcome": "solved (to be confirmed against the archived grid)",
+      "reported_observations": {
+        "source": "human evaluator manual run on task-based implementation",
+        "evidence_status": "reported_manual_result_pending_archival",
+        "elapsed_ms_approx": 5
+      }
+    },
+    {
+      "id": "reported-25x25-interrupted-135s",
+      "size": 25,
+      "grid": null,
+      "grid_status": "pending_supply_by_human_evaluator",
+      "expected_outcome": "unknown_until_grid_archived; an interrupted search proves neither solvability nor unsolvability",
+      "reported_observations": {
+        "source": "human evaluator manual run on task-based implementation",
+        "evidence_status": "reported_manual_result_pending_archival",
+        "outcome": "interrupted after 135 s by the evaluator",
+        "candidates_explored_reported": 16036965,
+        "note": "Candidate counters are implementation-specific (see task-based evaluation on counter semantics); the count is not comparable across implementations."
+      }
+    }
+  ],
+  "protocol_when_grids_arrive": [
+    "Archive the exact grid (and known solution/outcome source) in this file, replacing grid=null.",
+    "Record for each run: implementation snapshot commit, hardware/OS/runtime, browser or Node environment, warm-up policy, repetitions, timeout, median time, search order, and whether counters cover the winner only or total work.",
+    "Never treat a timeout/interruption as proof of no solution."
+  ]
+}
