@@ -92,7 +92,7 @@ describe('checkUniqueness', () => {
     expect(r.differences).toEqual(expectedDifferences)
   })
 
-  it('la recherche s\'arrête dès la 2e solution (pas de comptage complet)', () => {
+  it("la recherche s'arrête dès la 2e solution (pas de comptage complet)", () => {
     const r = checkUniqueness(MULTI_4x4, 4)
     const full = solveSudokuIterative(MULTI_4x4, 4, { maxSolutions: 10 })
     // La grille possède 4 solutions : la recherche limitée à 2 explore moins.

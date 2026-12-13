@@ -70,7 +70,9 @@ export class SolverRunner {
       })
       worker.addEventListener('error', (event: ErrorEvent) => {
         this.stopWorker()
-        reject(event.error instanceof Error ? event.error : new Error('Erreur du worker de résolution'))
+        reject(
+          event.error instanceof Error ? event.error : new Error('Erreur du worker de résolution'),
+        )
       })
       worker.postMessage({
         algorithm: req.algorithm,

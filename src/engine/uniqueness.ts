@@ -69,7 +69,11 @@ export interface UniquenessOutcome {
  *   limitée à 2 solutions.
  * @returns L'issue de la vérification d'unicité.
  */
-export function checkUniqueness(grid: number[], size: number, opts?: DLXOptions): UniquenessOutcome {
+export function checkUniqueness(
+  grid: number[],
+  size: number,
+  opts?: DLXOptions,
+): UniquenessOutcome {
   // Étape 1 : les valeurs données contiennent-elles des contradictions ?
   if (hasConflicts(grid, size)) {
     return {

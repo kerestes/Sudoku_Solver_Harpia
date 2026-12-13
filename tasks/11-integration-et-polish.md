@@ -1,6 +1,6 @@
 # T11 — Intégration, performances, polish, documentation
 
-**Statut :** non démarrée
+**Statut :** terminée
 
 ## Contexte du projet
 
@@ -90,3 +90,25 @@ documentation finale.
 - Le dépôt doit être en l'état final, propre, avec un historique de commits
   cohérent (un par tâche).
 - Il est possible de refaire un commit de summary si nécessaire.
+
+## Résumé de la validation (T11)
+
+- **Tests** : 182 tests/unitaires passants (`npm test`) — dont la nouvelle suite
+  d'intégration `src/workers/integration.test.ts` qui fait tourner le vrai
+  moteur via l'entrée du worker (`executeRequest`) sur les grilles difficiles
+  prédéfinies.
+- **Lint** : `npm run lint` sans erreur.
+- **Build** : `npm run build` OK ; le chunk worker (`solveWorker-*.js`) est
+  émis dans `dist/assets/`.
+- **Performances mesurées** (moteur réel, 1 exécution) :
+  - 25×25 prédéfini : résolution < 20 ms, unicité ~10 ms.
+  - 16×16 difficile : résolution ~170 ms (itératif), unicité ~630 ms.
+  - 9×9 expert : résolution < 1 ms, unicité < 1 ms.
+  - Les 3 algorithmes produisent la même solution validée sur les grilles
+    difficiles.
+  - L'interface reste réactive pendant la recherche longue (la boucle
+    d'événements est libérée tous les ~10 ms par le worker).
+- **Polish** : classes CSS renommées en `screen-*` pour la cohérence entre
+  « Résoudre » et « Vérifier » ; grille de Sudoku focusable (Tab) avec
+  navigation au clavier ; contrastes vérifiés (≥ 4,5:1) ; messages d'états
+  clairs.

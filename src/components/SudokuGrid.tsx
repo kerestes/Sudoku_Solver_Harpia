@@ -11,6 +11,9 @@ import { cellsInConflict } from '../engine/sudoku'
  *
  * Schéma de saisie au clavier (la sélection suit la dernière case cliquée
  * ou déplacée) :
+ * - La grille elle-même est focusable (Tab) : tant qu'aucune case n'est
+ *   sélectionnée, la première flèche sélectionne la case supérieure gauche
+ *   puis se déplace dans la direction demandée.
  * - Flèches ← → ↑ ↓ : déplacer la sélection de case en case (avec repli à
  *   la frontière de la grille).
  * - Touches numériques 1-9 : saisir la valeur 1-9 dans la case sélectionnée.
@@ -89,15 +92,18 @@ export default function SudokuGrid({
   }
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
-    if (readonly || selected == null) {
+    if (readonly) {
       return
     }
     const key = event.key
 
     if (key === 'ArrowLeft' || key === 'ArrowRight' || key === 'ArrowUp' || key === 'ArrowDown') {
       event.preventDefault()
-      const r = Math.floor(selected / size)
-      const c = selected % size
+      // Aucune case sélectionnée : la première flèche sélectionne la case
+      // supérieure gauche, puis le déplacement dans la direction demandée.
+      const current = selected ?? 0
+      const r = Math.floor(current / size)
+      const c = current % size
       let nr = r
       let nc = c
       if (key === 'ArrowLeft') {
@@ -110,7 +116,12 @@ export default function SudokuGrid({
         nr = (r + 1) % size
       }
       onSelect?.(nr * size + nc)
-    } else if (key === 'Backspace' || key === 'Delete') {
+      return
+    }
+    if (selected == null) {
+      return
+    }
+    if (key === 'Backspace' || key === 'Delete') {
       event.preventDefault()
       handleChangeAt(selected, 0)
     } else if (/^[1-9]$/.test(key)) {
@@ -126,6 +137,7 @@ export default function SudokuGrid({
       className={size > 9 ? 'sudoku-grid sudoku-grid--wide' : 'sudoku-grid'}
       style={{ gridTemplateColumns: `repeat(${size}, 1fr)` }}
       onKeyDown={handleKeyDown}
+      tabIndex={readonly ? -1 : 0}
       aria-label={`Grille de Sudoku ${size}×${size}`}
     >
       {grid.map((value, index) => {

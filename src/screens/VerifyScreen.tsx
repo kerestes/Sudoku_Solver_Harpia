@@ -111,11 +111,11 @@ export default function VerifyScreen() {
 
       <GridInput size={size} onSizeChange={handleChangeSize} onApply={applyGrid} />
 
-      <div className="solve-controls">
-        <div className="solve-actions">
+      <div className="screen-controls">
+        <div className="screen-actions">
           <button
             type="button"
-            className="solve-action solve-action--primary"
+            className="screen-action screen-action--primary"
             onClick={runVerify}
             disabled={!grid || !size || status === 'running'}
           >
@@ -123,7 +123,7 @@ export default function VerifyScreen() {
           </button>
           <button
             type="button"
-            className="solve-action"
+            className="screen-action"
             onClick={() => runner.cancel()}
             disabled={status !== 'running'}
           >
@@ -133,7 +133,7 @@ export default function VerifyScreen() {
       </div>
 
       {status === 'running' && (
-        <div className="solve-status solve-status--running" role="status">
+        <div className="screen-status screen-status--running" role="status">
           <span className="spinner" aria-hidden="true" />
           Vérification en cours…
         </div>
@@ -144,7 +144,7 @@ export default function VerifyScreen() {
       )}
 
       {status === 'error' && (
-        <div className="solve-status solve-status--error" role="status">
+        <div className="screen-status screen-status--error" role="status">
           {errorMessage}
         </div>
       )}

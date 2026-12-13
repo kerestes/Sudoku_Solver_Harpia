@@ -8,11 +8,17 @@ import { regionSize } from './sizes'
 const VALID_4x4 = [1, 2, 3, 4, 3, 4, 1, 2, 2, 3, 4, 1, 4, 1, 2, 3]
 
 /** Grille 9×9 à solution unique (voir tasks/03-dancing-links-core.md). */
-const GRID_9x9 = [1, 2, 3, 4, 5, 6, 7, 8, 9, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 5, 6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 3, 4, 0, 0, 0, 2, 3, 4, 5, 6, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 4, 5, 0, 0, 2, 3, 4, 5, 6, 7, 8]
+const GRID_9x9 = [
+  1, 2, 3, 4, 5, 6, 7, 8, 9, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 5, 6, 0, 0, 0, 0, 0, 0,
+  0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 3, 4, 0, 0, 0, 2, 3, 4, 5, 6, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  0, 0, 0, 3, 4, 5, 0, 0, 2, 3, 4, 5, 6, 7, 8,
+]
 
 /** Solution connue (unique) de GRID_9x9. */
 const SOLUTION_9x9 = [
-  1, 2, 3, 4, 5, 6, 7, 8, 9, 4, 5, 6, 7, 8, 9, 1, 2, 3, 7, 8, 9, 1, 2, 3, 4, 5, 6, 2, 3, 4, 5, 6, 7, 8, 9, 1, 5, 6, 7, 8, 9, 1, 2, 3, 4, 8, 9, 1, 2, 3, 4, 5, 6, 7, 3, 4, 5, 6, 7, 8, 9, 1, 2, 6, 7, 8, 9, 1, 2, 3, 4, 5, 9, 1, 2, 3, 4, 5, 6, 7, 8,
+  1, 2, 3, 4, 5, 6, 7, 8, 9, 4, 5, 6, 7, 8, 9, 1, 2, 3, 7, 8, 9, 1, 2, 3, 4, 5, 6, 2, 3, 4, 5, 6, 7,
+  8, 9, 1, 5, 6, 7, 8, 9, 1, 2, 3, 4, 8, 9, 1, 2, 3, 4, 5, 6, 7, 3, 4, 5, 6, 7, 8, 9, 1, 2, 6, 7, 8,
+  9, 1, 2, 3, 4, 5, 9, 1, 2, 3, 4, 5, 6, 7, 8,
 ]
 
 /** Grille 4×4 sans solution (pas de conflit immédiat). */
@@ -139,13 +145,17 @@ describe('solveSudokuParallel', () => {
     // La recherche gagnante ne fait pas plus de travail que la meilleure des deux
     // recherches isolées (c'est l'objectif du parallèle : trouver une solution
     // aussi vite que le meilleur ordre).
-    const bestIsolated = Math.min(forward.stats.candidatesExplored, reverse.stats.candidatesExplored)
+    const bestIsolated = Math.min(
+      forward.stats.candidatesExplored,
+      reverse.stats.candidatesExplored,
+    )
     expect(parallel.winnerStats?.candidatesExplored).toBeLessThanOrEqual(bestIsolated)
 
     // Le travail total du parallèle (gagnante + perdante interrompue) ne dépasse
     // pas celui de l'exécution séquentielle des deux recherches isolées.
     const parallelWork =
-      (parallel.winnerStats?.candidatesExplored ?? 0) + (parallel.loserStats?.candidatesExplored ?? 0)
+      (parallel.winnerStats?.candidatesExplored ?? 0) +
+      (parallel.loserStats?.candidatesExplored ?? 0)
     const isolatedWork = forward.stats.candidatesExplored + reverse.stats.candidatesExplored
     expect(parallelWork).toBeLessThanOrEqual(isolatedWork)
 
@@ -156,7 +166,15 @@ describe('solveSudokuParallel', () => {
   it('libère les structures des deux recherches (références passées à null)', () => {
     // Vérification du mécanisme de libération utilisé par solveSudokuParallel :
     // IterativeSudokuSearch.free() met à null la matrice DLX et vide la pile.
-    const search = new IterativeSudokuSearch(VALID_4x4, 4, 'forward', 1, undefined, Math.random, performance.now())
+    const search = new IterativeSudokuSearch(
+      VALID_4x4,
+      4,
+      'forward',
+      1,
+      undefined,
+      Math.random,
+      performance.now(),
+    )
     while (search.step()) {
       // Avance la recherche jusqu'à sa fin.
     }
@@ -176,8 +194,24 @@ describe('solveSudokuParallel', () => {
 
   it('les deux recherches utilisent des structures DLX indépendantes', () => {
     const grid = sparseGrid(9, 3)
-    const forward = new IterativeSudokuSearch(grid, 9, 'forward', 1, undefined, Math.random, performance.now())
-    const reverse = new IterativeSudokuSearch(grid, 9, 'reverse', 1, undefined, Math.random, performance.now())
+    const forward = new IterativeSudokuSearch(
+      grid,
+      9,
+      'forward',
+      1,
+      undefined,
+      Math.random,
+      performance.now(),
+    )
+    const reverse = new IterativeSudokuSearch(
+      grid,
+      9,
+      'reverse',
+      1,
+      undefined,
+      Math.random,
+      performance.now(),
+    )
     // Chaque recherche possède sa propre matrice DLX (références distinctes).
     // Les structures DLX comportent des références circulaires (L/R/U/D/col) :
     // on compare les références par booléens plutôt qu'en passant l'objet à

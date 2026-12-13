@@ -79,7 +79,11 @@ describe('SolverRunner', () => {
       grid: GRID_4x4,
       size: 4,
     })
-    worker.simulateMessage({ status: 'solved', solutions: [SOLUTION_4x4], stats: { timeMs: 1, candidatesExplored: 2, backtracks: 0 } })
+    worker.simulateMessage({
+      status: 'solved',
+      solutions: [SOLUTION_4x4],
+      stats: { timeMs: 1, candidatesExplored: 2, backtracks: 0 },
+    })
     const result = await promise
     expect(result.status).toBe('solved')
     expect(result.solutions).toEqual([SOLUTION_4x4])
@@ -91,7 +95,12 @@ describe('SolverRunner', () => {
     const runner = new SolverRunner()
     const promise = runner.run({ algorithm: 'uniqueness', grid: GRID_4x4, size: 4 })
     const worker = FakeWorker.instances[0]
-    worker.simulateMessage({ status: 'unique', solutions: [SOLUTION_4x4], stats: { timeMs: 1, candidatesExplored: 2, backtracks: 0 }, differences: null })
+    worker.simulateMessage({
+      status: 'unique',
+      solutions: [SOLUTION_4x4],
+      stats: { timeMs: 1, candidatesExplored: 2, backtracks: 0 },
+      differences: null,
+    })
     const result = await promise
     expect(result.status).toBe('unique')
     expect(result.differences).toBe(null)

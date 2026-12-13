@@ -1,4 +1,4 @@
-import { type SudokuSize } from './sizes';
+import { type SudokuSize } from './sizes'
 
 /**
  * Sérialisation / parsing de grilles de Sudoku.
@@ -20,16 +20,16 @@ import { type SudokuSize } from './sizes';
  * @throws {RangeError} si la longueur de la grille n'est pas un carré parfait.
  */
 export function gridToString(grid: number[]): string {
-  const size = Math.round(Math.sqrt(grid.length));
+  const size = Math.round(Math.sqrt(grid.length))
   if (size * size !== grid.length) {
-    throw new RangeError(`Grille de longueur invalide : ${grid.length} (attendu un carré parfait)`);
+    throw new RangeError(`Grille de longueur invalide : ${grid.length} (attendu un carré parfait)`)
   }
-  const lines: string[] = [];
+  const lines: string[] = []
   for (let r = 0; r < size; r++) {
-    const row = grid.slice(r * size, (r + 1) * size);
-    lines.push(size <= 9 ? row.join('') : row.join(' '));
+    const row = grid.slice(r * size, (r + 1) * size)
+    lines.push(size <= 9 ? row.join('') : row.join(' '))
   }
-  return lines.join('\n');
+  return lines.join('\n')
 }
 
 /** Taille correspondant à un nombre de cellules. */
@@ -38,7 +38,7 @@ const SIZE_BY_CELL_COUNT: Record<number, SudokuSize> = {
   81: 9,
   256: 16,
   625: 25,
-};
+}
 
 /**
  * Détecte la taille du Sudoku à partir d'une chaîne de grille.
@@ -51,15 +51,15 @@ const SIZE_BY_CELL_COUNT: Record<number, SudokuSize> = {
  *   être déterminée.
  */
 export function detectSize(text: string): SudokuSize | null {
-  const stripped = text.replace(/\s/g, '');
-  const tokens = text.split(/\s+/).filter((token) => token.length > 0);
+  const stripped = text.replace(/\s/g, '')
+  const tokens = text.split(/\s+/).filter((token) => token.length > 0)
   for (const length of [stripped.length, tokens.length]) {
-    const size = SIZE_BY_CELL_COUNT[length];
+    const size = SIZE_BY_CELL_COUNT[length]
     if (size) {
-      return size;
+      return size
     }
   }
-  return null;
+  return null
 }
 
 /**
@@ -73,27 +73,27 @@ export function detectSize(text: string): SudokuSize | null {
  * : mauvaise longueur, caractère inconnu ou valeur hors domaine (0..N).
  */
 export function parseGridString(text: string, size: number): number[] | null {
-  const stripped = text.replace(/\s/g, '');
+  const stripped = text.replace(/\s/g, '')
   const tokens =
-    stripped.length === size * size ? [...stripped] : text.split(/\s+/).filter((t) => t.length > 0);
+    stripped.length === size * size ? [...stripped] : text.split(/\s+/).filter((t) => t.length > 0)
   if (tokens.length !== size * size) {
-    return null;
+    return null
   }
-  const grid: number[] = new Array(size * size);
+  const grid: number[] = new Array(size * size)
   for (let i = 0; i < grid.length; i++) {
-    const token = tokens[i];
-    let value: number;
+    const token = tokens[i]
+    let value: number
     if (token === '.' || token === '-') {
-      value = 0;
+      value = 0
     } else if (/^\d+$/.test(token)) {
-      value = Number(token);
+      value = Number(token)
     } else {
-      return null;
+      return null
     }
     if (value > size) {
-      return null;
+      return null
     }
-    grid[i] = value;
+    grid[i] = value
   }
-  return grid;
+  return grid
 }

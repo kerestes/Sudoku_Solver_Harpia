@@ -53,7 +53,10 @@ describe('protocol', () => {
   it('un message uniqueness contient differences', () => {
     const msg: ResultMessage = {
       status: 'multiple',
-      solutions: [[1, 2, 3, 4], [1, 2, 4, 3]],
+      solutions: [
+        [1, 2, 3, 4],
+        [1, 2, 4, 3],
+      ],
       stats: { timeMs: 1, candidatesExplored: 2, backtracks: 3 },
       differences: [2, 3],
     }

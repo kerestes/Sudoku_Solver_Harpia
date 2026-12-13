@@ -23,7 +23,7 @@ function fullGrid(size: number): number[] {
   const grid: number[] = []
   for (let r = 0; r < size; r++) {
     for (let c = 0; c < size; c++) {
-      grid.push((c + R * (r % R) + Math.floor(r / R)) % size + 1)
+      grid.push(((c + R * (r % R) + Math.floor(r / R)) % size) + 1)
     }
   }
   return grid
@@ -157,7 +157,7 @@ describe('hasConflicts / isValidGrid', () => {
     expect(isValidGrid(grid9, 9)).toBe(false)
   })
 
-  it('une valeur hors domaine isolée n\'est pas un conflit', () => {
+  it("une valeur hors domaine isolée n'est pas un conflit", () => {
     const grid = [...VALID_4x4]
     grid[0] = 5
     expect(hasConflicts(grid, 4)).toBe(false)

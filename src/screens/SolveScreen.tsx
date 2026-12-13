@@ -126,12 +126,12 @@ export default function SolveScreen() {
 
       <GridInput size={size} onSizeChange={handleChangeSize} onApply={applyGrid} />
 
-      <div className="solve-controls">
+      <div className="screen-controls">
         <AlgorithmSelector value={algorithm} onChange={setAlgorithm} />
-        <div className="solve-actions">
+        <div className="screen-actions">
           <button
             type="button"
-            className="solve-action solve-action--primary"
+            className="screen-action screen-action--primary"
             onClick={runSolve}
             disabled={!grid || !size || status === 'running'}
           >
@@ -139,7 +139,7 @@ export default function SolveScreen() {
           </button>
           <button
             type="button"
-            className="solve-action"
+            className="screen-action"
             onClick={() => runner.cancel()}
             disabled={status !== 'running'}
           >
@@ -149,32 +149,32 @@ export default function SolveScreen() {
       </div>
 
       {status === 'running' && (
-        <div className="solve-status solve-status--running" role="status">
+        <div className="screen-status screen-status--running" role="status">
           <span className="spinner" aria-hidden="true" />
           Résolution en cours…
         </div>
       )}
 
       {status === 'solved' && (
-        <div className="solve-status solve-status--success" role="status">
+        <div className="screen-status screen-status--success" role="status">
           Solution trouvée
         </div>
       )}
 
       {status === 'no-solution' && (
-        <div className="solve-status solve-status--error" role="status">
+        <div className="screen-status screen-status--error" role="status">
           Aucune solution trouvée
         </div>
       )}
 
       {status === 'cancelled' && (
-        <div className="solve-status solve-status--warning" role="status">
+        <div className="screen-status screen-status--warning" role="status">
           Recherche interrompue — aucun résultat concluant
         </div>
       )}
 
       {status === 'error' && (
-        <div className="solve-status solve-status--error" role="status">
+        <div className="screen-status screen-status--error" role="status">
           {errorMessage}
         </div>
       )}

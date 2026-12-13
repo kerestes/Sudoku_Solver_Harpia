@@ -56,7 +56,11 @@ export interface ParallelDLXResult extends DLXResult {
  * Une grille invalide (mauvaise longueur, valeur hors domaine, ou conflit)
  * est retournée immédiatement comme 'no-solution'.
  */
-export function solveSudokuParallel(grid: number[], size: number, opts?: DLXOptions): ParallelDLXResult {
+export function solveSudokuParallel(
+  grid: number[],
+  size: number,
+  opts?: DLXOptions,
+): ParallelDLXResult {
   const startTime = performance.now()
   const maxSolutions = opts?.maxSolutions ?? 1
   const cancel = opts?.cancel
@@ -75,8 +79,24 @@ export function solveSudokuParallel(grid: number[], size: number, opts?: DLXOpti
   }
 
   // Deux recherches indépendantes : chacune construit sa propre matrice DLX.
-  const forward = new IterativeSudokuSearch(grid, size, 'forward', maxSolutions, cancel, rng, startTime)
-  const reverse = new IterativeSudokuSearch(grid, size, 'reverse', maxSolutions, cancel, rng, startTime)
+  const forward = new IterativeSudokuSearch(
+    grid,
+    size,
+    'forward',
+    maxSolutions,
+    cancel,
+    rng,
+    startTime,
+  )
+  const reverse = new IterativeSudokuSearch(
+    grid,
+    size,
+    'reverse',
+    maxSolutions,
+    cancel,
+    rng,
+    startTime,
+  )
 
   // Ordonnanceur : on fait avancer les deux recherches de façon alternée,
   // un pas de chacune à la fois. La première recherche à terminer (solution,

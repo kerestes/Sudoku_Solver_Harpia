@@ -21,7 +21,9 @@ describe('App', () => {
 
     expect(screen.getByRole('heading', { name: 'Jouer' })).toBeTruthy()
     expect(
-      screen.getByText('Choisissez une dimension et une difficulté, puis cliquez sur « Nouvelle partie ».'),
+      screen.getByText(
+        'Choisissez une dimension et une difficulté, puis cliquez sur « Nouvelle partie ».',
+      ),
     ).toBeTruthy()
   })
 

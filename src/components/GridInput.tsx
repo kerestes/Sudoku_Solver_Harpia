@@ -151,7 +151,7 @@ export default function GridInput({ size, onSizeChange, onApply }: GridInputProp
               setError(null)
             }}
           />
-          <button type="button" className="solve-action" onClick={() => applyText(text)}>
+          <button type="button" className="screen-action" onClick={() => applyText(text)}>
             Appliquer
           </button>
         </div>

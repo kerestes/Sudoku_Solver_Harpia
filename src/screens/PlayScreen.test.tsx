@@ -26,7 +26,9 @@ describe('PlayScreen', () => {
     render(<PlayScreen />)
 
     expect(screen.getByRole('button', { name: 'Nouvelle partie' })).toBeTruthy()
-    expect((screen.getByRole('button', { name: 'Réinitialiser' }) as HTMLButtonElement).disabled).toBe(true)
+    expect(
+      (screen.getByRole('button', { name: 'Réinitialiser' }) as HTMLButtonElement).disabled,
+    ).toBe(true)
     expect(screen.queryAllByTestId('sudoku-cell')).toHaveLength(0)
   })
 
@@ -39,7 +41,9 @@ describe('PlayScreen', () => {
       '16×16',
     ])
 
-    const difficultySelect = screen.getByRole('combobox', { name: 'Difficulté' }) as HTMLSelectElement
+    const difficultySelect = screen.getByRole('combobox', {
+      name: 'Difficulté',
+    }) as HTMLSelectElement
     expect(Array.from(difficultySelect.options).map((option) => option.textContent)).toEqual([
       'Facile',
       'Moyen',
@@ -89,7 +93,9 @@ describe('PlayScreen', () => {
     await user.selectOptions(sizeSelect, '16')
 
     expect(screen.queryAllByTestId('sudoku-cell')).toHaveLength(0)
-    expect((screen.getByRole('button', { name: 'Réinitialiser' }) as HTMLButtonElement).disabled).toBe(true)
+    expect(
+      (screen.getByRole('button', { name: 'Réinitialiser' }) as HTMLButtonElement).disabled,
+    ).toBe(true)
   })
 
   it('ne modifie pas les cases initiales (indices)', async () => {

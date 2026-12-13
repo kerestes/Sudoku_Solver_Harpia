@@ -54,7 +54,10 @@ function nextTick(): Promise<void> {
  * de le tester unitairement. Le callback `cancel` est celui fourni par le
  * worker (renvoie le flag `cancelled`).
  */
-export async function executeRequest(req: RunRequest, cancel: () => boolean): Promise<ResultMessage> {
+export async function executeRequest(
+  req: RunRequest,
+  cancel: () => boolean,
+): Promise<ResultMessage> {
   if (req.algorithm === 'recursive') {
     // Synchron : le moteur ne fournit pas d'API par étapes. Le flag `cancel`
     // est transmis mais ne peut pas interrompre une recherche synchrone en
@@ -69,7 +72,9 @@ export async function executeRequest(req: RunRequest, cancel: () => boolean): Pr
   }
 
   if (req.algorithm === 'iterative') {
-    return toSolveMessage(await runIterative(req.grid, req.size, cancel, req.order, req.maxSolutions))
+    return toSolveMessage(
+      await runIterative(req.grid, req.size, cancel, req.order, req.maxSolutions),
+    )
   }
 
   if (req.algorithm === 'parallel') {
@@ -89,7 +94,15 @@ async function runIterative(
   maxSolutions?: number,
 ): Promise<DLXResult> {
   const startTime = performance.now()
-  const search = new IterativeSudokuSearch(grid, size, order ?? 'forward', maxSolutions ?? 1, cancel, Math.random, startTime)
+  const search = new IterativeSudokuSearch(
+    grid,
+    size,
+    order ?? 'forward',
+    maxSolutions ?? 1,
+    cancel,
+    Math.random,
+    startTime,
+  )
   let lastYield = startTime
   while (search.step()) {
     if (performance.now() - lastYield >= YIELD_INTERVAL_MS) {
@@ -115,8 +128,24 @@ async function runParallel(
   const startTime = performance.now()
   const max = maxSolutions ?? 1
   // Comme le moteur, le parallèle explore toujours en 'forward' et 'reverse'.
-  const forward = new IterativeSudokuSearch(grid, size, 'forward', max, cancel, Math.random, startTime)
-  const reverse = new IterativeSudokuSearch(grid, size, 'reverse', max, cancel, Math.random, startTime)
+  const forward = new IterativeSudokuSearch(
+    grid,
+    size,
+    'forward',
+    max,
+    cancel,
+    Math.random,
+    startTime,
+  )
+  const reverse = new IterativeSudokuSearch(
+    grid,
+    size,
+    'reverse',
+    max,
+    cancel,
+    Math.random,
+    startTime,
+  )
   let winner: IterativeSudokuSearch
   let lastYield = startTime
   while (true) {
@@ -157,12 +186,25 @@ async function runUniqueness(
 ): Promise<UniquenessOutcome> {
   // Étape 1 : conflit immédiat → invalide (pas de recherche).
   if (hasConflicts(grid, size)) {
-    return { result: 'invalid', solutions: null, differences: null, stats: { timeMs: 0, candidatesExplored: 0, backtracks: 0 } }
+    return {
+      result: 'invalid',
+      solutions: null,
+      differences: null,
+      stats: { timeMs: 0, candidatesExplored: 0, backtracks: 0 },
+    }
   }
 
   const startTime = performance.now()
   // La recherche est toujours limitée à 2 solutions (comme le moteur).
-  const search = new IterativeSudokuSearch(grid, size, order ?? 'forward', 2, cancel, Math.random, startTime)
+  const search = new IterativeSudokuSearch(
+    grid,
+    size,
+    order ?? 'forward',
+    2,
+    cancel,
+    Math.random,
+    startTime,
+  )
   let lastYield = startTime
   while (search.step()) {
     if (performance.now() - lastYield >= YIELD_INTERVAL_MS) {
@@ -202,7 +244,12 @@ function toSolveMessage(result: DLXResult): SolveResultMessage {
 
 /** Convertit un résultat d'unicité en message de résultat (main). */
 function toUniquenessMessage(outcome: UniquenessOutcome): UniquenessResultMessage {
-  return { status: outcome.result, solutions: outcome.solutions, stats: outcome.stats, differences: outcome.differences }
+  return {
+    status: outcome.result,
+    solutions: outcome.solutions,
+    stats: outcome.stats,
+    differences: outcome.differences,
+  }
 }
 
 /**
@@ -238,7 +285,11 @@ function onMessage(event: MessageEvent<RunRequest | CancelRequest>): void {
         // main thread en attente indéfiniment. On renvoie un résultat
         // « no-solution » neutre et on loggue l'erreur.
         console.error('Erreur de résolution dans le worker:', err)
-        self.postMessage({ status: 'no-solution', solutions: null, stats: { timeMs: 0, candidatesExplored: 0, backtracks: 0 } })
+        self.postMessage({
+          status: 'no-solution',
+          solutions: null,
+          stats: { timeMs: 0, candidatesExplored: 0, backtracks: 0 },
+        })
       })
   } else {
     cancelled = true

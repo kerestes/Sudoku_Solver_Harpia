@@ -308,9 +308,11 @@ body {
   font-weight: 700;
 }
 
-/* ---------- Écran « Résoudre » ---------- */
+/* ---------- Contrôles et statuts d'écrans (Résoudre / Vérifier) ----------
+   Classes partagées par les écrans « Résoudre » et « Vérifier » (et, pour
+   les boutons, par la saisie de grille). */
 
-.solve-controls {
+.screen-controls {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
@@ -318,13 +320,13 @@ body {
   margin-bottom: 1rem;
 }
 
-.solve-actions {
+.screen-actions {
   display: flex;
   gap: 0.5rem;
   margin-left: auto;
 }
 
-.solve-action {
+.screen-action {
   font: inherit;
   font-weight: 600;
   padding: 0.5rem 1.1rem;
@@ -338,28 +340,28 @@ body {
     border-color 150ms ease;
 }
 
-.solve-action:hover:not(:disabled) {
+.screen-action:hover:not(:disabled) {
   background: var(--surface);
   border-color: var(--primary);
 }
 
-.solve-action:disabled {
+.screen-action:disabled {
   opacity: 0.45;
   cursor: not-allowed;
 }
 
-.solve-action--primary {
+.screen-action--primary {
   background: var(--primary);
   border-color: var(--primary);
   color: var(--primary-contrast);
 }
 
-.solve-action--primary:hover:not(:disabled) {
+.screen-action--primary:hover:not(:disabled) {
   background: var(--primary-hover);
   border-color: var(--primary-hover);
 }
 
-.solve-status {
+.screen-status {
   min-height: 1.5rem;
   margin: 1rem 0;
   display: flex;
@@ -371,19 +373,19 @@ body {
   text-align: center;
 }
 
-.solve-status--success {
+.screen-status--success {
   color: var(--success);
 }
 
-.solve-status--warning {
+.screen-status--warning {
   color: var(--warning);
 }
 
-.solve-status--error {
+.screen-status--error {
   color: var(--error);
 }
 
-.solve-status--running {
+.screen-status--running {
   color: var(--text-muted);
 }
 

@@ -1,4 +1,4 @@
-import { regionSize } from './sizes';
+import { regionSize } from './sizes'
 
 /**
  * Modèle d'une grille de Sudoku et validation de base.
@@ -16,8 +16,8 @@ import { regionSize } from './sizes';
  * et les colonnes [floor(k % R)·R, floor(k % R)·R + R).
  */
 export function regionOf(r: number, c: number, size: number): number {
-  const R = regionSize(size);
-  return Math.floor(r / R) * R + Math.floor(c / R);
+  const R = regionSize(size)
+  return Math.floor(r / R) * R + Math.floor(c / R)
 }
 
 /**
@@ -25,38 +25,38 @@ export function regionOf(r: number, c: number, size: number): number {
  * dans l'ordre des lignes puis des colonnes.
  */
 export function cellsInRegion(region: number, size: number): number[] {
-  const R = regionSize(size);
-  const regionRow = Math.floor(region / R);
-  const regionCol = region % R;
-  const cells: number[] = [];
+  const R = regionSize(size)
+  const regionRow = Math.floor(region / R)
+  const regionCol = region % R
+  const cells: number[] = []
   for (let dr = 0; dr < R; dr++) {
     for (let dc = 0; dc < R; dc++) {
-      cells.push((regionRow * R + dr) * size + (regionCol * R + dc));
+      cells.push((regionRow * R + dr) * size + (regionCol * R + dc))
     }
   }
-  return cells;
+  return cells
 }
 
 /**
  * Retourne les indices (0..N²-1) des cellules de la ligne `r`.
  */
 export function cellsInRow(r: number, size: number): number[] {
-  const cells: number[] = [];
+  const cells: number[] = []
   for (let c = 0; c < size; c++) {
-    cells.push(r * size + c);
+    cells.push(r * size + c)
   }
-  return cells;
+  return cells
 }
 
 /**
  * Retourne les indices (0..N²-1) des cellules de la colonne `c`.
  */
 export function cellsInCol(c: number, size: number): number[] {
-  const cells: number[] = [];
+  const cells: number[] = []
   for (let r = 0; r < size; r++) {
-    cells.push(r * size + c);
+    cells.push(r * size + c)
   }
-  return cells;
+  return cells
 }
 
 /**
@@ -66,18 +66,18 @@ export function cellsInCol(c: number, size: number): number[] {
  * de `isValidGrid`.
  */
 function hasDuplicateIn(cells: number[], grid: number[], size: number): boolean {
-  const seen = new Uint8Array(size + 1);
+  const seen = new Uint8Array(size + 1)
   for (const index of cells) {
-    const value = grid[index];
+    const value = grid[index]
     if (value === 0 || value > size) {
-      continue;
+      continue
     }
     if (seen[value] === 1) {
-      return true;
+      return true
     }
-    seen[value] = 1;
+    seen[value] = 1
   }
-  return false;
+  return false
 }
 
 /**
@@ -86,24 +86,24 @@ function hasDuplicateIn(cells: number[], grid: number[], size: number): boolean 
  */
 export function hasConflicts(grid: number[], size: number): boolean {
   if (grid.length !== size * size) {
-    return true;
+    return true
   }
   for (let r = 0; r < size; r++) {
     if (hasDuplicateIn(cellsInRow(r, size), grid, size)) {
-      return true;
+      return true
     }
   }
   for (let c = 0; c < size; c++) {
     if (hasDuplicateIn(cellsInCol(c, size), grid, size)) {
-      return true;
+      return true
     }
   }
   for (let region = 0; region < size; region++) {
     if (hasDuplicateIn(cellsInRegion(region, size), grid, size)) {
-      return true;
+      return true
     }
   }
-  return false;
+  return false
 }
 
 /**
@@ -112,14 +112,14 @@ export function hasConflicts(grid: number[], size: number): boolean {
  */
 export function isValidGrid(grid: number[], size: number): boolean {
   if (grid.length !== size * size) {
-    return false;
+    return false
   }
   for (const value of grid) {
     if (!Number.isInteger(value) || value < 0 || value > size) {
-      return false;
+      return false
     }
   }
-  return !hasConflicts(grid, size);
+  return !hasConflicts(grid, size)
 }
 
 /**
@@ -130,30 +130,30 @@ export function isValidGrid(grid: number[], size: number): boolean {
  * dans l'une de ses trois unités. Les cellules vides ne sont jamais en conflit.
  */
 export function cellsInConflict(grid: number[], size: number): Set<number> {
-  const conflicts = new Set<number>();
+  const conflicts = new Set<number>()
   if (grid.length !== size * size) {
-    return conflicts;
+    return conflicts
   }
   for (let r = 0; r < size; r++) {
     for (let c = 0; c < size; c++) {
-      const index = r * size + c;
-      const value = grid[index];
+      const index = r * size + c
+      const value = grid[index]
       if (value <= 0) {
-        continue;
+        continue
       }
       // `candidatesAt` marque comme interdites toutes les valeurs de la ligne,
       // de la colonne et de la région, y compris celle de la cellule elle-
       // même. On vide temporairement la cellule pour tester si sa valeur
       // apparaît dans une autre cellule de l'une de ses unités.
-      grid[index] = 0;
-      const isConflict = !candidatesAt(r, c, grid, size).includes(value);
-      grid[index] = value;
+      grid[index] = 0
+      const isConflict = !candidatesAt(r, c, grid, size).includes(value)
+      grid[index] = value
       if (isConflict) {
-        conflicts.add(index);
+        conflicts.add(index)
       }
     }
   }
-  return conflicts;
+  return conflicts
 }
 
 /**
@@ -162,24 +162,24 @@ export function cellsInConflict(grid: number[], size: number): Set<number> {
  * Résultat trié par ordre croissant.
  */
 export function candidatesAt(r: number, c: number, grid: number[], size: number): number[] {
-  const forbidden = new Uint8Array(size + 1);
+  const forbidden = new Uint8Array(size + 1)
   const mark = (cells: number[]) => {
     for (const index of cells) {
-      const value = grid[index];
+      const value = grid[index]
       if (value > 0 && value <= size) {
-        forbidden[value] = 1;
+        forbidden[value] = 1
       }
     }
-  };
-  mark(cellsInRow(r, size));
-  mark(cellsInCol(c, size));
-  mark(cellsInRegion(regionOf(r, c, size), size));
+  }
+  mark(cellsInRow(r, size))
+  mark(cellsInCol(c, size))
+  mark(cellsInRegion(regionOf(r, c, size), size))
 
-  const candidates: number[] = [];
+  const candidates: number[] = []
   for (let value = 1; value <= size; value++) {
     if (forbidden[value] === 0) {
-      candidates.push(value);
+      candidates.push(value)
     }
   }
-  return candidates;
+  return candidates
 }

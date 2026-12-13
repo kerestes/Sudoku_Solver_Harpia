@@ -13,7 +13,8 @@ describe('parseGridString', () => {
     const text = '1 2 3 4\n3 4 1 2\n2 3 4 1\n4 1 2 3'
     expect(parseGridString(text, 4)).toEqual(VALID_4x4)
 
-    const text9 = '530070000\n600195000\n098000060\n800006000\n400803000\n700026000\n060000280\n000419005\n000080079'
+    const text9 =
+      '530070000\n600195000\n098000060\n800006000\n400803000\n700026000\n060000280\n000419005\n000080079'
     const parsed = parseGridString(text9, 9)
     expect(parsed).not.toBeNull()
     expect(parsed!.length).toBe(81)
@@ -54,7 +55,9 @@ describe('parseGridString', () => {
   it('format espacé pour 16×16 (valeurs 10..16)', () => {
     const row = '1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16'
     const text = Array.from({ length: 16 }, () => row).join('\n')
-    const expected = Array.from({ length: 16 }, () => [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16])
+    const expected = Array.from({ length: 16 }, () => [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16,
+    ])
     expect(parseGridString(text, 16)).toEqual(expected.flat())
   })
 })
